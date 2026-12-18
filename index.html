@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F3F6E4">
+<title>Search Việc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: thực tế, ấm, công cụ làm việc cho người tìm việc
+   IDEA: tấm bảng ghim của người săn việc: mỗi tin là một mẩu giấy đóng dấu tên trang
+   PICTURE: chính ô tìm kiếm và các mẩu tin thật trả về
+   COLOUR+TYPE: nền xanh kem #F3F6E4 như bản gốc, mực xanh rừng đậm, điểm nhấn cam; Be Vietnam Pro
+   LAYOUT: thanh trên + hàng tab cuộn ngang; công cụ một cột, kết quả dạng lưới */
+:root{color-scheme:light dark;--bg:light-dark(#F3F6E4,#10150E);--card:light-dark(#FFFFFF,#192015);--soft:light-dark(#E6ECD0,#222B1C);--ink:light-dark(#17200F,#E9EFDB);--mute:light-dark(#566249,#A5B097);--line:light-dark(#D3DBBD,#2E3927);--deep:light-dark(#22381C,#C4DDAE);--acc:light-dark(#C8410B,#FF8B4D);--accbg:light-dark(#FFE6D6,#3B2416);--ok:light-dark(#2B7A2F,#86D08A);--okbg:light-dark(#DDF0D6,#1F3A1E);--warn:light-dark(#9A5A00,#F2B866);--warnbg:light-dark(#FFF0C9,#3A2E12);--bad:light-dark(#B42318,#F59A92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}h1{font-size:clamp(32px,5vw,50px);font-weight:700;letter-spacing:-.02em}h2{font-size:clamp(26px,3.4vw,34px);font-weight:700;letter-spacing:-.01em}h3{font-size:18px;font-weight:600;line-height:1.3}
+a{color:var(--deep)}p{margin:.4em 0}.mute{color:var(--mute)}small{font-size:13px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}.narrow{max-width:860px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px)}
+.btn,button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri,button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.6;cursor:wait}.ghost{background:transparent}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{resize:vertical;line-height:1.5}label{display:grid;gap:5px;font-size:14px;font-weight:500;color:var(--mute)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}.msg{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}pre{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--deep);color:var(--bg)}
+@media(min-width:601px){.top{position:sticky;top:0;z-index:20}}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(5vw,16px) 6px}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}.brand b{display:block;font-size:19px;line-height:1.1}.brand small{opacity:.8}
+.mode{font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;white-space:nowrap;background:rgba(255,255,255,.14)}.mode.on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#7CE07F;margin-right:6px}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:4px max(5vw,16px) 8px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;color:inherit;text-decoration:none;font-size:15px;font-weight:500;padding:9px 13px;border-radius:9px;opacity:.82;min-height:40px}
+.tabs a.on{background:var(--bg);color:var(--deep);opacity:1;font-weight:600}
+</style>
+<header class="top">
+ <div class="wrap bar">
+  <a class="brand" href="#bat-dau" aria-label="Search Việc, về trang đầu">
+   <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="6" width="24" height="29" rx="4" fill="#F3F6E4"/><rect x="8" y="12" width="14" height="3" rx="1.5" fill="#22381C"/><rect x="8" y="18" width="10" height="3" rx="1.5" fill="#22381C" opacity=".5"/><circle cx="26" cy="25" r="7.5" fill="none" stroke="#FF8B4D" stroke-width="3.5"/><path d="M31.5 30.5 37 36" stroke="#FF8B4D" stroke-width="4" stroke-linecap="round"/></svg>
+   <span><b>Search Việc</b><small>tìm việc thông minh</small></span>
+  </a>
+  <span id="mode" class="mode">Đang kiểm tra…</span>
+ </div>
+ <nav class="wrap tabs" id="tabs" aria-label="Các mục">
+  <a href="#bat-dau">Bắt đầu</a><a href="#ho-so">Hồ sơ</a><a href="#search">Search</a><a href="#quet-tin">Quét tin</a><a href="#lam-don">Làm đơn</a><a href="#cv-thu">CV và thư</a><a href="#theo-doi">Theo dõi</a><a href="#ket-qua">Kết quả</a>
+ </nav>
+</header>
+
+<main>
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.kick{font-weight:600;color:var(--acc);margin:0 0 10px}.lede{font-size:17px;max-width:62ch;color:var(--mute);margin:16px 0 22px}
+.qform{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 10px 30px -18px rgba(30,50,20,.45)}
+.qform input,.qform select{border:0;background:transparent}.qform button{min-height:52px;padding-inline:22px}
+.srcline{font-size:14px;color:var(--mute);margin-top:12px}
+.status{position:relative}.status::before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:18px;margin-left:-35px;border-radius:6px;background:var(--acc);opacity:.85}
+.st{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}.st li{display:grid;padding:12px 0;border-top:1px dashed var(--line)}.st b{font-size:22px;line-height:1.2}.st span{font-size:14px;color:var(--mute)}
+.soft{background:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:20px}
+.step{display:flex;flex-direction:column;gap:6px}.step svg{margin-bottom:6px}.step p{color:var(--mute);flex:1}.step .btn{align-self:flex-start;margin-top:8px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:28px}
+.how ol{margin:8px 0 0;padding-left:20px}.how li{margin:4px 0}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+@media(max-width:600px){.qform{grid-template-columns:1fr}.qform input,.qform select{border-bottom:1px solid var(--line);border-radius:0}}
+</style>
+<section class="view" id="v-bat-dau">
+ <div class="band"><div class="wrap hero">
+  <div>
+   <p class="kick">Dành cho người đang tìm việc</p>
+   <h1>Đọc tin, viết đơn, luyện phỏng vấn trên mọi trang việc làm</h1>
+   <p class="lede">Gõ vị trí bạn muốn, Search Việc tìm cùng lúc các tin đang đăng thật trên VietnamWorks, TopDev, LinkedIn và các trang việc remote, chấm độ hợp với hồ sơ của bạn rồi giúp viết CV, thư xin việc.</p>
+   <form id="qform" class="qform">
+    <input id="qq" placeholder="Vị trí hoặc kỹ năng, ví dụ: frontend, kế toán" aria-label="Vị trí hoặc kỹ năng" required>
+    <select id="ql" aria-label="Nơi làm"></select>
+    <button class="pri">Tìm ngay</button>
+   </form>
+   <p class="srcline">Không có tin mẫu: mọi tin đều lấy thẳng từ trang tuyển dụng lúc bạn bấm tìm.</p>
+  </div>
+  <aside class="status card" id="status" aria-live="polite"></aside>
+ </div></div>
+ <div class="band soft"><div class="wrap">
+  <h2>Bốn bước từ đọc tin đến nhận việc</h2>
+  <div class="steps">
+   <div class="card step"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="3" width="24" height="28" rx="4" fill="var(--accbg)"/><circle cx="17" cy="13" r="5" fill="var(--acc)"/><rect x="10" y="21" width="14" height="4" rx="2" fill="var(--acc)"/></svg><h3>Kể bạn đã làm gì</h3><p>Điền hồ sơ hoặc dán CV, AI đọc giúp và điền kỹ năng, số năm kinh nghiệm.</p><a class="btn" href="#ho-so">Mở hồ sơ</a></div>
+   <div class="card step"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="14" cy="14" r="9" fill="none" stroke="var(--acc)" stroke-width="4"/><path d="M21 21l9 9" stroke="var(--acc)" stroke-width="4" stroke-linecap="round"/></svg><h3>Search các trang việc</h3><p>Tìm cùng lúc nhiều trang, lọc theo vị trí, kinh nghiệm, lương, nơi làm và hình thức toàn thời gian, bán thời gian, remote.</p><a class="btn" href="#search">Mở search</a></div>
+   <div class="card step"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="4" y="18" width="5" height="12" rx="2" fill="var(--acc)"/><rect x="11" y="12" width="5" height="18" rx="2" fill="var(--acc)" opacity=".8"/><rect x="18" y="6" width="5" height="24" rx="2" fill="var(--acc)" opacity=".6"/><rect x="25" y="14" width="5" height="16" rx="2" fill="var(--acc)" opacity=".4"/></svg><h3>Xem có đáng nộp không</h3><p>Chấm năm yếu tố: kỹ năng, kinh nghiệm, văn hoá, nơi làm, hướng đi. Luyện phỏng vấn theo từng tin.</p><a class="btn" href="#lam-don">Làm đơn</a></div>
+   <div class="card step"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="4" y="5" width="26" height="25" rx="4" fill="var(--accbg)"/><path d="M10 17l5 5 9-10" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Ghi lại kết quả</h3><p>Theo dõi đã nộp, được liên hệ, bị từ chối. Nhắc bạn hỏi lại khi 10 ngày chưa có hồi âm.</p><a class="btn" href="#theo-doi">Bảng theo dõi</a></div>
+  </div>
+  <div class="how">
+   <div><h3>Cách dùng</h3><ol><li>Viết hồ sơ một lần, app nhớ trên trình duyệt này.</li><li>Vào Search, gõ vị trí, chọn nơi làm và mức kinh nghiệm.</li><li>Lưu tin thấy hợp, sang Làm đơn để chấm kỹ và luyện phỏng vấn.</li><li>Viết CV và thư theo từng tin, nộp xong thì đổi trạng thái trong Theo dõi.</li></ol></div>
+   <div><h3>Dữ liệu của bạn</h3><p class="mute">Hồ sơ, tin đã lưu và bảng theo dõi chỉ nằm trên thiết bị này, không cần tài khoản. AI chỉ chạy khi bạn bấm nút. Tin tuyển dụng luôn lấy trực tiếp từ trang gốc, bấm vào tiêu đề để nộp trên trang đó.</p>
+    <details id="deploy"><summary>Đưa lên web để đọc tin trực tiếp</summary><ol><li>Vercel: tạo repo GitHub gồm <b>index.html</b>, <b>vercel.json</b>, <b>package.json</b> và <b>api/index.js</b>, rồi vào Vercel, Add New, Project, Import repo đó, Deploy.</li><li>Bật AI: Vercel, Settings, Environment Variables, thêm <b>LLM_BASE_URL</b>, <b>LLM_API_KEY</b>, <b>LLM_MODEL</b>, rồi Redeploy.</li><li>Hoặc Cloudflare: tạo Worker mới, Edit code, dán toàn bộ <b>worker.js</b>, Deploy.</li><li>Mở trang vừa deploy, góc trên hiện “Đọc tin trực tiếp” là xong.</li></ol></details>
+   </div>
+  </div>
+ </div></div>
+</section>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.full{grid-column:1/-1}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px;margin:0}legend{font-size:14px;font-weight:500;color:var(--mute);padding:0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opts label{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;min-height:40px;padding:4px 12px 4px 8px;border:1px solid var(--line);border-radius:99px;background:var(--card)}.opts input{width:20px;min-height:20px;margin:0;accent-color:var(--acc)}
+.persona{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.persona button{font-weight:500;border-radius:99px}.persona button.on{background:var(--deep);color:var(--bg);border-color:var(--deep)}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+</style>
+<section class="view band" id="v-ho-so" hidden><div class="wrap narrow">
+ <h2>Hồ sơ của bạn</h2>
+ <p class="mute">Dùng để chấm độ phù hợp và viết đơn. Chỉ lưu trên trình duyệt này.</p>
+ <div class="persona" id="persona" role="group" aria-label="Bạn là ai"><b style="align-self:center;margin-right:4px">Bạn là ai?</b></div>
+ <form id="pform" class="grid2">
+  <label>Họ tên<input name="fullname" autocomplete="name"></label>
+  <label>Vị trí mong muốn<input name="role" placeholder="Ví dụ: Frontend Developer"></label>
+  <label>Số năm kinh nghiệm<input name="years" type="number" min="0" max="45" step="0.5" inputmode="decimal"></label>
+  <label>Lương mong muốn (triệu/tháng)<input name="salary" type="number" min="0" step="1" inputmode="numeric"></label>
+  <label class="full">Kỹ năng, cách nhau bằng dấu phẩy<input name="skills" placeholder="React, TypeScript, SQL, giao tiếp tiếng Anh"></label>
+  <fieldset class="full"><legend>Nơi muốn làm</legend><div class="opts" id="p-locs"></div></fieldset>
+  <fieldset class="full"><legend>Hình thức</legend><div class="opts" id="p-types"></div></fieldset>
+  <label class="full">Bạn muốn công ty như thế nào<textarea name="values" rows="2" placeholder="Có review code, làm việc linh hoạt, sản phẩm riêng…"></textarea></label>
+  <label class="full">Hướng đi 1 đến 3 năm tới<textarea name="goal" rows="2" placeholder="Ví dụ: lên Middle Frontend, học thêm backend"></textarea></label>
+  <label class="full">Kinh nghiệm hoặc dán toàn bộ CV<textarea name="cv" rows="9" placeholder="Dán CV dạng chữ vào đây. Bấm “AI đọc CV” để tự điền các ô phía trên."></textarea></label>
+  <div class="full acts"><button class="pri">Lưu hồ sơ</button><button type="button" id="aicv">AI đọc CV và điền giúp</button><button type="button" id="sample" class="ghost">Xem hồ sơ mẫu</button><span id="pmsg" class="msg" aria-live="polite"></span></div>
+ </form>
+</div></section>
+
+<style>
+.sform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-top:18px}.sform .kw{grid-column:span 2}
+.checks{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px}.checks label{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;min-height:40px}.checks input{width:20px;min-height:20px;accent-color:var(--acc)}
+.sform .go{grid-column:1/-1;min-height:52px;font-size:17px}
+.note{margin:16px 0;padding:14px 16px;border-radius:12px;background:var(--warnbg);color:var(--ink);border:1px solid var(--line)}.note ol{margin:8px 0 0;padding-left:20px}.note li{margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}.chip{font-size:14px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.chip.ok{background:var(--okbg);border-color:transparent}.chip.err{background:var(--accbg);color:var(--bad);border-color:transparent}.chip.load{animation:pulse 1s ease-in-out infinite alternate}.chip.off{opacity:.65}
+@keyframes pulse{to{opacity:.45}}
+.rbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}.rbar b{flex:1 1 220px;font-size:17px}.rbar input{flex:1 1 200px;width:auto}.rbar select{width:auto;flex:0 1 180px}
+.jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.job{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 18px -16px rgba(30,50,20,.6)}
+.jt{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.src{font-size:13px;font-weight:600;color:var(--deep);background:var(--soft);padding:3px 10px;border-radius:6px;border:1px dashed var(--line)}
+.fit{font-size:14px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}.fit.hi{background:var(--okbg);color:var(--ok)}.fit.md{background:var(--warnbg);color:var(--warn)}.fit.lo{background:var(--soft);color:var(--mute)}
+.job h3 a{color:var(--ink);text-decoration:none}.job h3 a:hover{text-decoration:underline}
+.co{font-weight:500;margin:0}.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--mute);margin:0}.meta span{white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 0}.tags span{font-size:13px;padding:2px 8px;border-radius:6px;background:var(--soft)}
+.ja{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}button.sm{min-height:40px;padding:6px 12px;font-size:14px}button.sm.on{background:var(--deep);color:var(--bg);border-color:var(--deep)}
+.empty{padding:28px 18px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px;grid-column:1/-1}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px;margin-top:12px}
+.lk{display:grid;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:56px}.lk b{font-size:15px}.lk small{color:var(--mute)}.lk:hover{border-color:var(--acc)}
+.mt{margin-top:34px}.addsite{margin-top:16px}.addsite form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:8px;margin-top:8px}
+.clist{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}.clist li{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px}
+@media(max-width:600px){.sform .kw{grid-column:1/-1}.addsite form{grid-template-columns:1fr}}
+</style>
+<section class="view band" id="v-search" hidden><div class="wrap">
+ <h2>Search các trang việc</h2>
+ <form id="sform" class="sform card">
+  <label class="kw">Vị trí hoặc từ khoá<input id="s-q" required placeholder="Ví dụ: AI engineer, nhân viên kinh doanh"></label>
+  <label>Nơi làm<select id="s-l"></select></label>
+  <label>Kinh nghiệm<select id="s-e"></select></label>
+  <label>Lương tối thiểu<select id="s-s"><option value="0">Không lọc</option><option value="8">Từ 8 triệu</option><option value="12">Từ 12 triệu</option><option value="15">Từ 15 triệu</option><option value="20">Từ 20 triệu</option><option value="30">Từ 30 triệu</option><option value="50">Từ 50 triệu</option></select></label>
+  <label>Hình thức<select id="s-t"><option value="">Mọi hình thức</option><option value="full">Toàn thời gian</option><option value="part">Bán thời gian</option><option value="remote">Remote</option></select></label>
+  <label>Đăng trong<select id="s-d"><option value="0">Mọi lúc</option><option value="1">24 giờ</option><option value="7">7 ngày</option><option value="30" selected>30 ngày</option></select></label>
+  <div class="checks"><label><input type="checkbox" id="s-rm" checked> Thêm việc remote quốc tế</label><label><input type="checkbox" id="s-dl"> Chỉ tin ghi rõ hạn nộp còn mở</label><label><input type="checkbox" id="s-ns"> Ẩn tin không ghi lương</label></div>
+  <button class="pri go">Tìm trên tất cả các trang</button>
+ </form>
+ <div id="pnote" class="note" hidden>Bạn đang mở bản xem trước trên Claude. Trang ở đây không được phép tải dữ liệu từ trang khác, nên chưa đọc tin trực tiếp được. Các nút “Mở kết quả thật” bên dưới vẫn mở danh sách tin đang đăng trên từng trang. Đưa file worker.js lên Cloudflare (xem mục Bắt đầu) để tìm và đọc tin ngay trong app.</div>
+ <div class="chips" id="chips" aria-live="polite"></div>
+ <div class="rbar"><b id="rcount">Chưa tìm</b><input id="rfilter" placeholder="Lọc trong kết quả: công ty, kỹ năng…" aria-label="Lọc trong kết quả"><select id="rsort" aria-label="Sắp xếp"><option value="fit">Hợp nhất trước</option><option value="new">Mới đăng trước</option><option value="dl">Sắp hết hạn trước</option></select></div>
+ <div id="results" class="jobs"><div class="empty">Gõ vị trí rồi bấm tìm. Kết quả từ từng trang hiện ra ngay khi trang đó trả lời.</div></div>
+ <div class="acts"><button id="more" hidden>Tải thêm kết quả</button></div>
+ <h3 class="mt">Mở kết quả thật trên từng trang</h3>
+ <p class="mute">TopCV, ITviec và một số trang khác chặn máy chủ đọc tự động. Bấm để xem ngay danh sách tin đang đăng trên trang đó, từ khoá đã điền sẵn.</p>
+ <div id="links" class="links"></div>
+ <details class="addsite"><summary>Thêm trang việc của bạn</summary>
+  <form id="cform"><input id="c-n" placeholder="Tên trang" required aria-label="Tên trang"><input id="c-u" placeholder="https://trang.vn/tim?q={q}  ({q} là từ khoá, {l} là nơi làm)" required aria-label="Link tìm kiếm"><button>Thêm</button></form>
+  <ul id="clist" class="clist"></ul>
+ </details>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin-top:18px}
+.two form{display:grid;gap:10px;align-content:start}
+</style>
+<section class="view band" id="v-quet-tin" hidden><div class="wrap">
+ <h2>Quét tin đã lưu</h2>
+ <p class="mute">Tin bạn lưu từ Search, từ link hoặc dán tay. Bấm “Quét lại” để chấm lại theo hồ sơ mới nhất và xếp tin hợp nhất lên đầu.</p>
+ <div class="two">
+  <form id="uform" class="card"><h3>Thêm tin bằng link</h3><input id="u-url" type="url" placeholder="Dán link tin tuyển dụng" required aria-label="Link tin tuyển dụng"><button class="pri">Đọc tin từ link</button><p class="msg" id="umsg" aria-live="polite"></p></form>
+  <form id="tform" class="card"><h3>Hoặc dán nội dung tin</h3><input id="t-title" placeholder="Tên vị trí" required aria-label="Tên vị trí"><div class="grid2"><input id="t-co" placeholder="Công ty" aria-label="Công ty"><input id="t-loc" placeholder="Nơi làm" aria-label="Nơi làm"></div><textarea id="t-desc" rows="5" placeholder="Dán mô tả công việc và yêu cầu" required aria-label="Mô tả"></textarea><button>Lưu tin</button></form>
+ </div>
+ <div class="rbar"><b id="qcount"></b><label style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="q60" style="width:20px;min-height:20px;accent-color:var(--acc)"> Chỉ tin từ 60%</label><button id="rescan">Quét lại tất cả</button></div>
+ <div id="saved" class="jobs"></div>
+</div></section>
+
+<style>
+.jhead{margin:18px 0 0}.jhead a{font-weight:600}
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.bign{font-size:clamp(48px,7vw,64px);font-weight:700;line-height:1;color:var(--acc)}.verdict{font-size:20px;font-weight:600}
+.bars{display:grid;gap:10px;margin-top:16px}.brow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:15px}
+.bt{height:12px;border-radius:99px;background:var(--soft);overflow:hidden}.bt i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .5s}.bv{text-align:right;font-weight:600}
+.why{grid-column:2/-1;font-size:14px;color:var(--mute);margin-top:-6px}
+.out{white-space:pre-wrap;font:inherit;font-size:15px;line-height:1.6;margin:14px 0 0;padding:0}.out:empty{display:none}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px)}
+.ivl{padding-left:22px}.ivl li{margin:8px 0;cursor:pointer}.ivl li.on{color:var(--acc);font-weight:600}
+</style>
+<section class="view band" id="v-lam-don" hidden><div class="wrap">
+ <h2>Xem có đáng nộp không</h2>
+ <label style="max-width:640px;margin-top:16px">Chọn tin đã lưu<select id="a-pick"></select></label>
+ <div id="a-empty" class="empty" style="margin-top:18px">Chưa có tin nào. Vào Search, bấm “Lưu tin” ở tin bạn thích rồi quay lại đây.</div>
+ <div id="a-box" hidden>
+  <p class="jhead" id="a-head"></p>
+  <div class="two">
+   <div class="card">
+    <div class="score"><span class="bign" id="a-total">0</span><span class="verdict" id="a-verdict"></span></div>
+    <p class="msg" id="a-src"></p>
+    <div class="bars" id="a-bars"></div>
+    <div class="acts"><button id="a-read">Đọc đầy đủ tin</button><button id="a-ai" class="pri">Chấm kỹ bằng AI</button></div>
+    <div id="a-out"></div>
+   </div>
+   <div class="card">
+    <h3>Luyện phỏng vấn</h3>
+    <p class="mute">Tạo câu hỏi sát với tin này, chọn một câu, viết câu trả lời rồi nhận góp ý.</p>
+    <div class="acts" style="margin-top:6px"><button id="iv-gen">Tạo câu hỏi cho tin này</button></div>
+    <ol id="iv-list" class="ivl"></ol>
+    <label>Câu trả lời của bạn<textarea id="iv-ans" rows="5"></textarea></label>
+    <div class="acts"><button id="iv-fb">Nhận góp ý</button></div>
+    <pre id="iv-out" class="out"></pre>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<section class="view band" id="v-cv-thu" hidden><div class="wrap narrow">
+ <h2>CV và thư xin việc</h2>
+ <p class="mute">Viết lại phần tóm tắt CV, kinh nghiệm nổi bật và thư xin việc theo đúng tin bạn chọn. Chỉ dùng sự thật trong hồ sơ của bạn.</p>
+ <div class="grid2" style="margin-top:16px"><label>Viết cho tin<select id="c-pick"></select></label><label>Ngôn ngữ<select id="c-lang"><option value="vi">Tiếng Việt</option><option value="en">English</option></select></label></div>
+ <div class="acts"><button id="c-go" class="pri">Viết CV và thư</button><button id="c-copy">Sao chép</button><span class="msg" id="cmsg" aria-live="polite"></span></div>
+ <pre id="c-out" class="out paper"></pre>
+</div></section>
+
+<style>
+.remind{margin:16px 0;padding:14px 16px;border-radius:12px;background:var(--accbg)}.remind:empty{display:none}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;margin-top:16px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute);font-weight:600;background:var(--soft)}
+td input,td select{min-height:40px;font-size:15px}td small{color:var(--mute)}.late{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:var(--bad)}
+</style>
+<section class="view band" id="v-theo-doi" hidden><div class="wrap">
+ <h2>Bảng theo dõi</h2>
+ <p class="mute">Đổi trạng thái khi bạn nộp, được gọi hoặc bị từ chối. Đơn đã nộp 10 ngày chưa có hồi âm sẽ được đánh dấu để hỏi lại.</p>
+ <div id="remind" class="remind"></div>
+ <table class="stack" id="ttable"><thead><tr><th>Tin</th><th>Trạng thái</th><th>Ngày nộp</th><th>Cập nhật</th><th>Ghi chú</th><th>Việc cần làm</th></tr></thead><tbody></tbody></table>
+ <pre id="fu-out" class="out paper"></pre>
+</div></section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-top:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.kpi b{display:block;font-size:clamp(30px,4vw,40px);line-height:1.1;color:var(--deep)}.kpi span{font-size:14px;color:var(--mute)}
+</style>
+<section class="view band" id="v-ket-qua" hidden><div class="wrap">
+ <h2 id="k-title">Kết quả tìm việc</h2>
+ <div class="kpis" id="kpis"></div>
+ <div class="two"><div class="card"><h3>Theo trạng thái</h3><div class="bars" id="k-status"></div></div><div class="card"><h3>Tin đã lưu theo trang</h3><div class="bars" id="k-src"></div></div></div>
+</div></section>
+</main>
+
+<style>
+.foot{background:var(--deep);color:var(--bg);font-size:14px}.foot a{color:inherit;margin-right:14px;display:inline-block;min-height:32px}.foot p{opacity:.85;max-width:80ch}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;max-width:calc(100vw - 32px);transition:transform .25s;z-index:50}.toast.show{transform:translate(-50%,0)}
+</style>
+<footer class="foot band"><div class="wrap">
+ <p>Dữ liệu nằm trên thiết bị của bạn. AI chỉ chạy khi bạn bấm. Mọi tin tuyển dụng đều lấy từ trang gốc lúc bạn tìm, bấm tiêu đề để đọc và nộp trên trang đó.</p>
+ <nav><a href="#bat-dau">Bắt đầu</a><a href="#ho-so">Hồ sơ</a><a href="#search">Search</a><a href="#lam-don">Làm đơn</a><a href="#theo-doi">Theo dõi</a></nav>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+const enc=encodeURIComponent,DAY=864e5,USD=25000;
+
+const LOCS=[
+ {k:'all',vi:'Toàn quốc',li:'Vietnam',it:'',m:[]},
+ {k:'hn',vi:'Hà Nội',li:'Hanoi, Vietnam',it:'ha-noi',m:['ha noi','hanoi']},
+ {k:'hcm',vi:'TP. Hồ Chí Minh',li:'Ho Chi Minh City, Vietnam',it:'ho-chi-minh-hcm',m:['ho chi minh','hcm','sai gon','saigon','thu duc']},
+ {k:'dn',vi:'Đà Nẵng',li:'Da Nang, Vietnam',it:'da-nang',m:['da nang','danang']},
+ {k:'hp',vi:'Hải Phòng',li:'Haiphong, Vietnam',it:'',m:['hai phong','haiphong']},
+ {k:'ct',vi:'Cần Thơ',li:'Can Tho, Vietnam',it:'',m:['can tho']},
+ {k:'bd',vi:'Bình Dương',li:'Binh Duong, Vietnam',it:'',m:['binh duong','thu dau mot']},
+ {k:'remote',vi:'Remote, làm từ xa',li:'Worldwide',it:'',m:['remote','tu xa','anywhere','worldwide','wfh']}
+];
+const locOf=k=>LOCS.find(l=>l.k===k)||LOCS[0];
+const EXPS=[['all','Mọi mức'],['intern','Thực tập'],['fresher','Mới tốt nghiệp, dưới 1 năm'],['1-2','1 đến 2 năm'],['3-5','3 đến 5 năm'],['5+','Trên 5 năm']];
+const SOURCES=[{id:'vnw',n:'VietnamWorks',g:'vn',pg:1},{id:'topdev',n:'TopDev',g:'vn',pg:1},{id:'linkedin',n:'LinkedIn',g:'vn',pg:1},{id:'remotive',n:'Remotive',g:'rm'},{id:'remoteok',n:'RemoteOK',g:'rm'},{id:'jobicy',n:'Jobicy',g:'rm'},{id:'himalayas',n:'Himalayas',g:'rm',pg:1}];
+const SRCN=Object.assign(Object.fromEntries(SOURCES.map(s=>[s.id,s.n])),{manual:'Dán tay',link:'Từ link'});
+const LINKS=[
+ ['TopCV','topcv.vn',q=>`https://www.topcv.vn/tim-viec-lam-${slug(q)}`],
+ ['VietnamWorks','vietnamworks.com',q=>`https://www.vietnamworks.com/viec-lam?q=${enc(q)}`],
+ ['ITviec','itviec.com',(q,l)=>`https://itviec.com/it-jobs/${slug(q)}${l.it?'/'+l.it:''}`],
+ ['TopDev','topdev.vn',q=>`https://topdev.vn/jobs/search?keyword=${enc(q)}`],
+ ['CareerViet','careerviet.vn',q=>`https://careerviet.vn/viec-lam/${slug(q)}-k-vi.html`],
+ ['CareerLink','careerlink.vn',q=>`https://www.careerlink.vn/vieclam/list?keyword_use=A&keyword=${enc(q)}`],
+ ['JobsGO','jobsgo.vn',q=>`https://jobsgo.vn/viec-lam-${slug(q)}.html`],
+ ['Glints','glints.com',q=>`https://glints.com/vn/opportunities/jobs/explore?keyword=${enc(q)}&country=VN`],
+ ['Vieclam24h','vieclam24h.vn',q=>`https://vieclam24h.vn/tim-kiem-viec-lam-nhanh?q=${enc(q)}`],
+ ['123job','123job.vn',q=>`https://123job.vn/tuyen-dung?q=${enc(q)}`],
+ ['LinkedIn','linkedin.com',(q,l)=>`https://www.linkedin.com/jobs/search/?keywords=${enc(q)}&location=${enc(l.li)}${l.k==='remote'?'&f_WT=2':''}`],
+ ['Indeed','vn.indeed.com',(q,l)=>`https://vn.indeed.com/jobs?q=${enc(q)}&l=${enc(l.k==='all'?'':l.k==='remote'?'remote':l.vi)}`],
+ ['Glassdoor','glassdoor.com',q=>`https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${enc(q)}`],
+ ['We Work Remotely','weworkremotely.com',q=>`https://weworkremotely.com/remote-jobs/search?term=${enc(q)}`],
+ ['Google việc làm','google.com',(q,l)=>`https://www.google.com/search?q=${enc(q+' tuyển dụng '+(l.k==='all'?'':l.vi))}&ibp=htl;jobs`]
+];
+const STATUSES=['Đã lưu','Đã nộp','Được liên hệ','Phỏng vấn','Nhận offer','Bị từ chối'];
+const RESP=['Được liên hệ','Phỏng vấn','Nhận offer','Bị từ chối'];
+const PERSONAS=[['Sinh viên, thực tập',0,'intern'],['Mới tốt nghiệp',0.5,'fresher'],['Đi làm 1 đến 3 năm',2,'1-2'],['Đi làm trên 3 năm',4,'3-5'],['Đang chuyển ngành',null,'fresher']];
+const TYPES=[['full','Toàn thời gian'],['part','Bán thời gian'],['remote','Remote']];
+
+const KEY='searchviec.v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+S=Object.assign({profile:null,saved:[],custom:[],last:null},S||{});
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let LIVE=false,DIRECT=false,AIW=false,SAMPLE=null,API='path',HEALTH_WHY='',R=[],RST={},PAGE=0,LASTQ=null,CUR=null,IVQ=-1,WANT_SAMPLE=false;
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),3200)}
+const toDate=v=>{if(v===null||v===undefined||v==='')return null;const d=typeof v==='number'?new Date(v<1e12?v*1000:v):new Date(v);return isNaN(d)?null:d};
+const ago=v=>{const d=toDate(v);if(!d)return'';const n=Math.floor((Date.now()-d)/DAY);return n<=0?'hôm nay':n<7?n+' ngày trước':n<60?Math.floor(n/7)+' tuần trước':Math.floor(n/30)+' tháng trước'};
+const dmy=v=>{const d=toDate(v);return d?d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'}):''};
+const daysLeft=v=>{const d=toDate(v);return d?Math.ceil((d-Date.now())/DAY):null};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=v=>{const d=toDate(v);return d?`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`:''};
+
+/* ---------- lương: quy về VND/tháng ---------- */
+function pnum(n){return /^\d{1,3}([.,]\d{3})+$/.test(n)?+n.replace(/[.,]/g,''):+n.replace(',','.')}
+function conv(lo,hi,cur,per){const k=String(cur||'USD').toUpperCase()==='VND'?1:USD,d=per==='year'?12:1;return{min:Math.round(lo*k/d),max:Math.round(hi*k/d)}}
+function salVND(it){
+ if(it.sal&&(it.sal.min||it.sal.max))return conv(it.sal.min||it.sal.max,it.sal.max||it.sal.min,it.sal.cur,it.sal.per);
+ const s=norm(it.salary||'');if(!s||/thuong luong|negotiable|canh tranh|competitive|thoa thuan/.test(s))return null;
+ const nums=(s.match(/\d[\d.,]*/g)||[]).map(pnum).filter(n=>n>0);if(!nums.length)return null;
+ const cur=/\$|usd/.test(s)?'USD':'VND',per=/year|annual|\/yr|yearly|per annum|\/nam\b/.test(s)?'year':'month';
+ let lo=nums[0],hi=nums[nums.length-1];if(/^(toi|up to|upto|den|duoi)/.test(s.trim()))lo=hi;
+ if(cur==='VND'){const m=/trieu|\btr\b|million/.test(s)||lo<1000?1e6:1;lo*=m;hi*=m}else if(/\dk\b/.test(s)&&lo<1000){lo*=1000;hi*=1000}
+ return conv(lo,hi,cur,per);
+}
+
+/* ---------- chấm độ phù hợp (không cần AI) ---------- */
+const SENIOR=/\b(senior|sr|lead|leader|principal|staff|manager|head|director|architect|truong nhom|truong phong|giam doc|quan ly|chief|vp)\b/;
+const JUNIOR=/\b(junior|jr|fresher|entry|graduate|moi tot nghiep)\b/;
+const INTERN=/\b(intern|interns|internship|thuc tap|trainee|thuc tap sinh)\b/;
+const levelOf=t=>INTERN.test(t)?0:JUNIOR.test(t)?1:SENIOR.test(t)?3:/\b(middle|mid|intermediate)\b/.test(t)?2:null;
+const reqYears=t=>{const m=t.match(/(\d{1,2})\s*\+?\s*(?:(?:-|–|den|to)\s*\d{1,2}\s*)?\+?\s*(?:nam|years?|yrs?)\b/);return m?+m[1]:null};
+const STOP=new Set(['va','cho','cac','nhung','the','and','for','with','of','to','in','la','co','mot','tai','viec','lam','nhan','vien','cong','ty','job','team']);
+const words=s=>norm(s).split(/[^a-z0-9+#.]+/).filter(w=>w.length>1&&!STOP.has(w));
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const has=(t,k)=>{k=norm(k).trim();return !!k&&new RegExp('(^|[^a-z0-9])'+reEsc(k)+'($|[^a-z0-9])').test(t)};
+function factors(it,p=S.profile||{}){
+ const t=norm([it.title,(it.tags||[]).join(' '),it.level,it.type,it.desc].join(' ')),tt=norm(it.title+' '+(it.level||''));
+ const sk=(p.skills||[]).filter(Boolean),hit=sk.filter(s=>has(t,s));
+ const skills=!sk.length?50:it.desc&&it.desc.length>200?Math.round(100*Math.min(1,hit.length/Math.min(sk.length,6))):hit.length?Math.min(100,70+15*(hit.length-1)):35;
+ const yrs=+p.years||0,want=yrs<0.5?0:yrs<2?1:yrs<5?2:3,lv=levelOf(tt),ry=reqYears(t);
+ let exp=lv===null?65:Math.max(10,100-Math.abs(lv-want)*35);
+ if(ry!==null)exp=Math.min(exp,ry<=yrs+0.5?95:Math.max(10,95-(ry-yrs)*30));
+ const tl=norm((it.location||'')+' '+it.title+' '+(it.type||''));let work=60;
+ if((p.locs||[]).length)work=p.locs.some(k=>k==='remote'?(it.remote||/remote|tu xa/.test(tl)):locOf(k).m.some(w=>tl.includes(w)))?95:30;
+ const sv=salVND(it);if(p.salary&&sv){const w=p.salary*1e6;work=Math.round(work*.7+(sv.max>=w?100:Math.max(0,100-(w-sv.max)/w*200))*.3)}
+ const rw=words(p.role),gw=words(p.goal);let dir=rw.length?Math.round(100*rw.filter(w=>tt.includes(w)).length/rw.length):50;
+ if(gw.length)dir=Math.min(100,dir+gw.filter(w=>t.includes(w)).length*8);dir=Math.max(dir,20);
+ const vw=words(p.values);const cult=vw.length&&it.desc?Math.min(95,45+vw.filter(w=>t.includes(w)).length*12):55;
+ return{skills,exp,cult,work,dir,hit,total:Math.round(skills*.3+exp*.25+work*.2+dir*.15+cult*.1)};
+}
+const FL=[['skills','Kỹ năng'],['exp','Kinh nghiệm'],['cult','Văn hoá'],['work','Nơi làm'],['dir','Hướng đi']];
+const verdictOf=n=>n>=75?'Nên nộp':n>=55?'Cân nhắc':'Chưa hợp lắm';
+const fitCls=n=>n>=75?'hi':n>=55?'md':'lo';
+const totalOf=it=>it.ai&&it.ai.total!=null?it.ai.total:factors(it).total;
+
+/* ---------- AI: Claude (bản xem trước) hoặc Workers AI (bản Cloudflare) ---------- */
+const hasAI=()=>!!SAMPLE||(LIVE&&AIW);
+async function askAI(prompt,json){
+ if(SAMPLE){if(json)return await SAMPLE.json(prompt+'\n\nChỉ trả về JSON hợp lệ.');return (await SAMPLE(prompt)).text}
+ if(LIVE&&AIW){const r=await fetch(apiUrl('ai'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt,json:!!json})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'AI lỗi '+r.status);return json?j.data:j.text}
+ throw new Error('no-ai');
+}
+async function busy(btn,fn){const o=btn.textContent;btn.disabled=true;btn.textContent='Đang xử lý…';try{await fn()}catch(e){toast(e&&e.message==='no-ai'?'AI chưa bật: thêm LLM_API_KEY khi deploy. Đã dùng mẫu soạn sẵn nếu có.':e&&e.code==='not_granted'?'Bạn chưa cho phép dùng AI.':e&&e.code==='rate_limited'?'AI đang bận, thử lại sau ít phút.':'Lỗi: '+(e&&e.message||e))}finally{btn.disabled=false;btn.textContent=o}}
+const profText=p=>[`Tên: ${p.name||''}`,`Vị trí mong muốn: ${p.role||''}`,`Số năm kinh nghiệm: ${p.years||0}`,`Kỹ năng: ${(p.skills||[]).join(', ')}`,`Nơi muốn làm: ${(p.locs||[]).map(k=>locOf(k).vi).join(', ')}`,`Hình thức: ${(p.types||[]).join(', ')}`,`Lương mong muốn: ${p.salary?p.salary+' triệu/tháng':'không nêu'}`,`Muốn công ty: ${p.values||''}`,`Hướng đi: ${p.goal||''}`,`CV, kinh nghiệm:\n${(p.cv||'').slice(0,6000)}`].join('\n');
+const jobText=x=>[`Vị trí: ${x.title}`,`Công ty: ${x.company||''}`,`Nơi làm: ${x.location||''}`,`Lương: ${x.salary||'không ghi'}`,`Cấp bậc: ${x.level||''}`,`Hình thức: ${x.type||''}`,`Kỹ năng, thẻ: ${(x.tags||[]).join(', ')}`,`Hạn nộp: ${x.deadline?dmy(x.deadline):'không ghi'}`,`Nguồn: ${SRCN[x.src]||x.src} ${x.url||''}`,`Mô tả:\n${(x.desc||'(chưa có mô tả, chỉ có tiêu đề)').slice(0,7000)}`].join('\n');
+
+/* ---------- chế độ chạy ---------- */
+function modeUI(){const m=$('#mode');m.textContent=LIVE?'Đọc tin trực tiếp':DIRECT?'Bản một file':'Bản xem trước';m.className='mode'+(LIVE||DIRECT?' on':'');const n=$('#pnote');n.hidden=LIVE;if(DIRECT){n.innerHTML=`<b>Chưa kết nối được máy chủ tìm tin.</b> Lý do: ${esc(HEALTH_WHY)}. App đang chạy một mình file index.html nên chỉ đọc được các trang việc remote quốc tế. Cách sửa trên Vercel:<ol><li>Trong repo GitHub phải có thư mục <b>api</b> chứa file <b>index.js</b>, nằm cùng cấp với <b>index.html</b>. Tạo bằng Add file, Create new file, gõ tên <b>api/index.js</b>, dán nội dung file, Commit.</li><li>Nếu các file nằm trong một thư mục con của repo: Vercel, Settings, Build and Deployment, Root Directory, chọn thư mục đó, Save.</li><li>Vercel, Deployments, Redeploy. Mở <a href="/api/health" target="_blank" rel="noopener">/api/health</a>, thấy "ok":true là xong, tải lại trang này.</li></ol>`;renderChips();return}n.textContent='Bạn đang mở bản xem trước trên Claude. Trang ở đây không được phép tải dữ liệu từ trang khác, nên chưa đọc tin trực tiếp được. Các nút “Mở kết quả thật” bên dưới vẫn mở danh sách tin đang đăng trên từng trang. Deploy lên Vercel hoặc Cloudflare (xem mục Bắt đầu) để tìm và đọc tin ngay trong app.';renderChips()}
+const IN_CLAUDE=()=>!!window.claude||/claude|anthropic/i.test(location.hostname);
+const apiUrl=(op,q)=>API==='q'?'/api?'+new URLSearchParams(Object.assign({op},q||{})):'/api/'+op+(q?'?'+new URLSearchParams(q):'');
+async function probe(u){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)return{err:u+' trả về lỗi '+r.status};if(!/json/.test(r.headers.get('content-type')||''))return{err:u+' trả về trang thường thay vì dữ liệu'};const j=await r.json();return j&&j.ok?{j}:{err:u+' trả lời không đúng'}}catch(e){return{err:'không kết nối được '+u}}}
+(async()=>{let a=await probe('/api/health');if(!a.j){const b=await probe('/api?op=health');if(b.j){a=b;API='q'}else HEALTH_WHY=a.err+'; '+b.err}if(a.j){LIVE=true;AIW=!!a.j.ai}DIRECT=!LIVE&&!IN_CLAUDE();modeUI()})();
+/* Khi chỉ có file HTML (không có /api): đọc thẳng các trang việc remote có mở cho trình duyệt đọc */
+const stripH=h=>{try{return (new DOMParser().parseFromString(String(h||''),'text/html').body.textContent||'').replace(/\s+/g,' ').trim()}catch(e){return ''}};
+const getJ=async u=>{const r=await fetch(u,{headers:{accept:'application/json'}});if(!r.ok)throw new Error('Trang trả về lỗi '+r.status);return r.json()};
+const usd=(a,b,c,per)=>`${(+a).toLocaleString('en-US')}–${(+(b||a)).toLocaleString('en-US')} ${c||'USD'}/${per==='month'?'tháng':'năm'}`;
+const DIRECT_SRC={
+ remotive:async p=>((await getJ('https://remotive.com/api/remote-jobs?'+new URLSearchParams({search:p.q,limit:'60'}))).jobs||[]).map(x=>({title:x.title,company:x.company_name,location:x.candidate_required_location||'Remote',salary:x.salary||'',posted:x.publication_date,type:String(x.job_type||'').replace(/_/g,' '),tags:(x.tags||[]).slice(0,8),remote:true,desc:stripH(x.description).slice(0,900),url:x.url})),
+ remoteok:async p=>{const w=norm(p.q).split(/[^a-z0-9+#.]+/).filter(x=>x.length>1);const a=await getJ('https://remoteok.com/api'+(w[0]?'?tag='+enc(w[0]):''));return (Array.isArray(a)?a:[]).filter(x=>x&&x.position&&(!w.length||w.some(k=>norm(x.position+' '+x.company+' '+(x.tags||[]).join(' ')).includes(k)))).map(x=>({title:stripH(x.position),company:stripH(x.company),location:x.location||'Remote',salary:x.salary_min?usd(x.salary_min,x.salary_max,'USD'):'',sal:x.salary_min?{min:+x.salary_min,max:+(x.salary_max||x.salary_min),cur:'USD',per:'year'}:null,posted:x.date,tags:(x.tags||[]).slice(0,8),remote:true,desc:stripH(x.description).slice(0,900),url:x.url||x.apply_url}))},
+ jobicy:async p=>((await getJ('https://jobicy.com/api/v2/remote-jobs?'+new URLSearchParams({count:'50',tag:p.q}))).jobs||[]).map(x=>({title:stripH(x.jobTitle),company:stripH(x.companyName),location:x.jobGeo||'Remote',level:x.jobLevel||'',type:(x.jobType||[]).join(', '),salary:x.annualSalaryMin?usd(x.annualSalaryMin,x.annualSalaryMax,x.salaryCurrency):'',sal:x.annualSalaryMin?{min:+x.annualSalaryMin,max:+(x.annualSalaryMax||x.annualSalaryMin),cur:x.salaryCurrency||'USD',per:'year'}:null,posted:x.pubDate,deadline:x.expiryDate,tags:(x.jobIndustry||[]).map(stripH).slice(0,6),remote:true,desc:stripH(x.jobExcerpt||'').slice(0,900),url:x.url})),
+ himalayas:async p=>{const j=await getJ('https://himalayas.app/jobs/api/search?'+new URLSearchParams({q:p.q,page:String(+p.page+1)}));return (j.jobs||[]).map(x=>{const per=/month/i.test(x.salaryPeriod||'')?'month':'year';return {title:x.title,company:x.companyName,location:(x.locationRestrictions||[]).map(l=>typeof l==='string'?l:l&&l.name||'').filter(Boolean).join(', ')||'Toàn cầu',salary:x.minSalary?usd(x.minSalary,x.maxSalary,x.currency,per):'',sal:x.minSalary?{min:+x.minSalary,max:+(x.maxSalary||x.minSalary),cur:x.currency||'USD',per}:null,posted:x.pubDate,deadline:x.expiryDate,type:x.employmentType||'',level:(x.seniority||[]).join(', '),tags:(x.categories||[]).slice(0,6),remote:true,desc:stripH(x.excerpt||'').slice(0,900),url:x.applicationLink||x.guid}})}
+};
+const normDate=v=>{const d=toDate(v);return d?d.toISOString():''};
+async function fetchSource(s,p){
+ if(LIVE){const r=await fetch(apiUrl('search',Object.assign({src:s.id},p)));const j=await r.json().catch(()=>({error:'Phản hồi lỗi '+r.status}));if(j.error&&!(j.items||[]).length)throw new Error(j.error);return j.items||[]}
+ const items=await Promise.race([DIRECT_SRC[s.id](p),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Trang phản hồi quá chậm')),15000))]);
+ return items.filter(x=>x&&x.title&&okUrl(x.url)).map(x=>Object.assign(x,{src:s.id,id:s.id+':'+x.url,posted:normDate(x.posted),deadline:normDate(x.deadline)}));
+}
+(async()=>{try{if(window.claude&&typeof window.claude.use==='function')SAMPLE=await window.claude.use('sample')}catch(e){SAMPLE=null}})();
+
+/* ---------- lưu tin ---------- */
+const findSaved=id=>S.saved.find(x=>x.id===id);
+function saveItem(it){let x=findSaved(it.id);if(!x){x=Object.assign({},it,{savedAt:Date.now(),updatedAt:Date.now(),status:'Đã lưu'});S.saved.unshift(x);persist()}return x}
+function setStatus(x,st){if(x.status===st)return;x.status=st;x.updatedAt=Date.now();if(st!=='Đã lưu'&&!x.appliedAt)x.appliedAt=Date.now();persist()}
+const stale=x=>x.status==='Đã nộp'&&Date.now()-Math.max(x.appliedAt||0,x.updatedAt||0)>=10*DAY;
+
+/* ---------- thẻ tin ---------- */
+function card(it,mode){
+ const f=S.profile?(it.ai&&it.ai.total!=null?it.ai.total:factors(it).total):null,sv=!!findSaved(it.id),dl=daysLeft(it.deadline);
+ const meta=[it.location,it.salary,it.posted?'Đăng '+ago(it.posted):'',dl===null?'':dl<0?'Đã hết hạn':'Còn '+dl+' ngày nộp'].filter(Boolean);
+ const u=okUrl(it.url);
+ return `<article class="job" data-id="${esc(it.id)}"><div class="jt"><span class="src">${esc(SRCN[it.src]||it.src)}</span>${f!==null?`<span class="fit ${fitCls(f)}" title="Độ phù hợp với hồ sơ">${f}% hợp</span>`:''}</div>
+<h3>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(it.title)}</a>`:esc(it.title)}</h3><p class="co">${esc(it.company||'Chưa rõ công ty')}</p>
+<p class="meta">${meta.map(m=>`<span>${esc(m)}</span>`).join('')}</p>${(it.tags||[]).length?`<p class="tags">${it.tags.slice(0,6).map(t=>`<span>${esc(t)}</span>`).join('')}</p>`:''}
+<div class="ja">${mode==='r'?`<button class="sm${sv?' on':''}" data-act="save">${sv?'Đã lưu':'Lưu tin'}</button>`:''}<button class="sm" data-act="judge">Chấm điểm</button>${mode==='s'?`<button class="sm" data-act="cv">Viết đơn</button><button class="sm ghost" data-act="del">Xoá</button>`:''}${u?`<a class="btn sm" style="min-height:40px;padding:6px 12px;font-size:14px" href="${esc(u)}" target="_blank" rel="noopener">Mở tin</a>`:''}</div></article>`;
+}
+
+/* ---------- search ---------- */
+function expOk(it,e){if(e==='all')return true;const tt=norm(it.title+' '+(it.level||'')),lv=levelOf(tt),ry=reqYears(norm(it.title+' '+(it.level||'')+' '+(it.desc||'').slice(0,500)));
+ if(e==='intern')return lv===0||(lv===null&&it.src==='linkedin');if(e==='fresher')return lv!==3&&lv!==2&&!(ry>=2);if(e==='1-2')return lv!==3&&!(ry>=3);if(e==='3-5')return lv!==0&&lv!==1&&!(ry>5);if(e==='5+')return lv!==0&&lv!==1&&!(ry!==null&&ry<4);return true}
+function locOk(it,l){if(l.k==='all')return true;const t=norm((it.location||'')+' '+it.title+' '+(it.type||''));if(l.k==='remote')return !!it.remote||/remote|tu xa|anywhere|worldwide|wfh/.test(t);if(SOURCES.find(s=>s.id===it.src)?.g==='rm')return true;return l.m.some(w=>t.includes(w))}
+function typeOk(it,t){if(!t)return true;const s=norm([it.type,it.title,it.location].join(' '));if(t==='remote')return !!it.remote||/remote|tu xa|wfh/.test(s);const part=/part[\s_-]?time|ban thoi gian|parttime/.test(s);return t==='part'?part:!part}
+function filtered(){
+ const l=locOf($('#s-l').value),e=$('#s-e').value,t=$('#s-t').value,d=+$('#s-d').value,mins=+$('#s-s').value*1e6,dlOnly=$('#s-dl').checked,ns=$('#s-ns').checked,ft=norm($('#rfilter').value).trim();
+ const out=R.filter(it=>{if(!locOk(it,l)||!expOk(it,e)||!typeOk(it,t))return false;const p=toDate(it.posted);if(d&&p&&Date.now()-p>d*DAY)return false;
+  const dl=daysLeft(it.deadline);if(dlOnly&&(dl===null||dl<0))return false;const sv=salVND(it);if(ns&&!sv)return false;if(mins&&sv&&sv.max<mins)return false;
+  if(ft&&!norm([it.title,it.company,it.location,(it.tags||[]).join(' ')].join(' ')).includes(ft))return false;return true});
+ const so=$('#rsort').value,tm=x=>(toDate(x.posted)||0)-0;
+ if(so==='fit'&&S.profile){out.forEach(x=>x._f=totalOf(x));out.sort((a,b)=>b._f-a._f||tm(b)-tm(a))}
+ else if(so==='dl')out.sort((a,b)=>(daysLeft(a.deadline)??1e9)-(daysLeft(b.deadline)??1e9));else out.sort((a,b)=>tm(b)-tm(a));
+ return out;
+}
+function renderResults(){
+ const box=$('#results');if(!R.length){if(LASTQ&&!Object.values(RST).some(s=>s.st==='load'))$('#rcount').textContent='Không tìm thấy tin';box.innerHTML='<div class="empty">Không trang nào trả về tin cho từ khoá này. Thử từ khoá ngắn hơn hoặc tiếng Anh, hoặc mở từng trang ở danh sách bên dưới.</div>';return}
+ const f=filtered();$('#rcount').textContent=`${f.length} tin hợp bộ lọc, trong ${R.length} tin tìm được`;
+ box.innerHTML=f.length?f.slice(0,300).map(x=>card(x,'r')).join(''):'<div class="empty">Có tin nhưng bộ lọc đang ẩn hết. Bỏ bớt điều kiện lương, hạn nộp hoặc kinh nghiệm.</div>';
+}
+function renderChips(){
+ $('#chips').innerHTML=SOURCES.map(s=>{const st=RST[s.id],n=R.filter(r=>r.src===s.id).length;
+  const can=LIVE||(DIRECT&&DIRECT_SRC[s.id]);const cls=!can?'off':st?st.st:'',lab=!can?(DIRECT?'cần file api':'cần bản deploy'):!st?'chờ tìm':st.st==='load'?'đang tìm…':st.st==='err'?'lỗi, bấm tìm lại':st.st==='skip'?'không tìm lần này':n+' tin';
+  return `<span class="chip ${cls}" title="${esc(st&&st.e||'')}"><b>${esc(s.n)}</b> · ${esc(lab)}</span>`}).join('');
+}
+function renderLinks(){
+ const q=$('#s-q').value.trim()||(S.profile&&S.profile.role)||'việc làm',l=locOf($('#s-l').value);
+ const all=LINKS.map(([n,d,fn])=>({n,d,u:fn(q,l)})).concat(S.custom.map(c=>({n:c.n,d:(c.u.match(/^https:\/\/([^/]+)/)||[])[1]||'',u:c.u.replace(/\{q\}/g,enc(q)).replace(/\{l\}/g,enc(l.k==='all'?'':l.vi))})));
+ $('#links').innerHTML=all.map(x=>okUrl(x.u)?`<a class="lk" href="${esc(x.u)}" target="_blank" rel="noopener"><b>${esc(x.n)}</b><small>${esc(x.d)}</small></a>`:'').join('');
+ $('#clist').innerHTML=S.custom.map((c,i)=>`<li><span>${esc(c.n)} · <code>${esc(c.u)}</code></span><button class="sm ghost" data-i="${i}">Xoá</button></li>`).join('');
+}
+const dkey=it=>norm(it.title).replace(/[^a-z0-9]/g,'')+'|'+norm(it.company).replace(/[^a-z0-9]/g,'');
+function addResults(items,src){const seen=new Set(R.map(dkey));let n=0;for(const it of items){if(!it||!it.title||!okUrl(it.url))continue;it.src=it.src||src;it.id=it.id||src+':'+it.url;const k=dkey(it);if(seen.has(k))continue;seen.add(k);R.push(it);n++}return n}
+async function runSearch(more){
+ const q=$('#s-q').value.trim();if(!q){$('#s-q').focus();return}
+ renderLinks();const l=locOf($('#s-l').value);
+ if(!LIVE&&!DIRECT){$('#rcount').textContent='Bản xem trước chưa đọc tin trực tiếp';$('#results').innerHTML='<div class="empty">Bấm một trang trong mục “Mở kết quả thật trên từng trang” để xem tin đang đăng, hoặc đưa app lên Cloudflare để đọc tin ngay tại đây.</div>';$('#links').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(!more){R=[];PAGE=0;RST={}}else PAGE++;
+ const p={q,loc:l.k,exp:$('#s-e').value,type:$('#s-t').value,days:$('#s-d').value,page:String(PAGE)};LASTQ=p;S.last={q,loc:l.k,exp:p.exp};persist();
+ const useRm=l.k==='remote'||$('#s-rm').checked;
+ const list=SOURCES.filter(s=>(s.g==='vn'||useRm||!LIVE)&&(!more||s.pg)&&(LIVE||DIRECT_SRC[s.id]));
+ SOURCES.forEach(s=>{if(!list.includes(s)&&!more)RST[s.id]={st:'skip'}});
+ $('#rcount').textContent='Đang tìm trên '+list.length+' trang…';$('#more').hidden=true;
+ list.forEach(s=>RST[s.id]={st:'load'});renderChips();if(!more)$('#results').innerHTML='<div class="empty">Đang tìm trên các trang, tin sẽ hiện dần…</div>';
+ await Promise.all(list.map(async s=>{
+  try{const items=await fetchSource(s,p);if(LASTQ!==p)return;addResults(items,s.id);RST[s.id]={st:'ok'}}
+  catch(e){if(LASTQ===p)RST[s.id]={st:'err',e:String(e&&e.message||e).slice(0,120)}}
+  if(LASTQ===p){renderChips();renderResults()}
+ }));
+ if(LASTQ===p){renderResults();$('#more').hidden=!R.length;if(!R.length)toast('Chưa tìm thấy tin. Thử từ khoá khác hoặc mở từng trang bên dưới.')}
+}
+function onJobClick(e){
+ const b=e.target.closest('button[data-act]');if(!b)return;const id=b.closest('.job').dataset.id;const it=R.find(x=>x.id===id)||findSaved(id);if(!it)return;const a=b.dataset.act;
+ if(a==='save'){if(findSaved(id)){S.saved=S.saved.filter(x=>x.id!==id);persist();b.textContent='Lưu tin';b.classList.remove('on')}else{saveItem(it);b.textContent='Đã lưu';b.classList.add('on');toast('Đã lưu vào Quét tin')}renderStatus()}
+ else if(a==='judge'){CUR=saveItem(it).id;location.hash='lam-don'}
+ else if(a==='cv'){CUR=id;location.hash='cv-thu'}
+ else if(a==='del'){S.saved=S.saved.filter(x=>x.id!==id);persist();renderSaved();renderStatus()}
+}
+
+/* ---------- quét tin ---------- */
+function renderSaved(){
+ const only=$('#q60').checked;let L=S.saved.slice();if(S.profile){L.forEach(x=>x._f=totalOf(x));L.sort((a,b)=>b._f-a._f)}if(only&&S.profile)L=L.filter(x=>x._f>=60);
+ $('#qcount').textContent=S.saved.length?`${S.saved.length} tin đã lưu${S.profile?'':', thêm hồ sơ để chấm điểm'}`:'Chưa lưu tin nào';
+ $('#saved').innerHTML=L.length?L.map(x=>card(x,'s')).join(''):'<div class="empty">Chưa có tin. Lưu từ Search, dán link hoặc dán nội dung tin ở trên.</div>';
+}
+async function scanUrl(url){const r=await fetch(apiUrl('scan',{url}));const j=await r.json().catch(()=>({}));if(!r.ok||!j.item)throw new Error(j.error||'Không đọc được trang này');return j.item}
+
+/* ---------- làm đơn ---------- */
+function pickOpts(sel){sel.innerHTML=S.saved.length?S.saved.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}${x.company?' · '+esc(x.company):''}</option>`).join(''):'<option value="">Chưa có tin nào</option>';if(CUR&&findSaved(CUR))sel.value=CUR;else if(S.saved[0])CUR=S.saved[0].id}
+function renderJudge(){
+ pickOpts($('#a-pick'));const x=findSaved(CUR);$('#a-empty').hidden=!!x;$('#a-box').hidden=!x;if(!x)return;
+ const u=okUrl(x.url);$('#a-head').innerHTML=`${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(x.title)}</a>`:`<b>${esc(x.title)}</b>`} · ${esc(x.company||'')} · ${esc(x.location||'')}${x.salary?' · '+esc(x.salary):''}`;
+ const f=factors(x),ai=x.ai,sc=k=>ai&&ai.f&&ai.f[k]?ai.f[k].score:f[k],total=ai&&ai.total!=null?ai.total:f.total;
+ $('#a-total').textContent=total+'%';$('#a-verdict').textContent=ai&&ai.verdict||verdictOf(total);
+ $('#a-src').textContent=!S.profile?'Chưa có hồ sơ nên điểm chỉ mang tính tham khảo. Viết hồ sơ để chấm đúng hơn.':ai?'Điểm do AI chấm '+dmy(ai.at)+(x.desc?'':', tin chưa có mô tả đầy đủ'):'Điểm chấm nhanh theo hồ sơ'+(x.desc&&x.desc.length>200?' và mô tả tin.':', tin mới có tiêu đề. Bấm “Đọc đầy đủ tin” để chấm chính xác hơn.');
+ $('#a-bars').innerHTML=FL.map(([k,n])=>{const v=Math.max(0,Math.min(100,Math.round(sc(k))));const why=ai&&ai.f&&ai.f[k]&&ai.f[k].why;return `<div class="brow"><span>${n}</span><span class="bt"><i style="width:${v}%"></i></span><span class="bv">${v}</span>${why?`<span class="why">${esc(why)}</span>`:''}</div>`}).join('')+(f.hit.length?`<p class="msg">Kỹ năng khớp: ${esc(f.hit.join(', '))}</p>`:'');
+ $('#a-out').innerHTML=ai?`${(ai.missing||[]).length?`<h3 style="margin-top:16px">Còn thiếu</h3><p>${esc(ai.missing.join(', '))}</p>`:''}${(ai.tips||[]).length?`<h3 style="margin-top:12px">Nên làm trước khi nộp</h3><ul>${ai.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`:'';
+ $('#a-read').hidden=!LIVE||!okUrl(x.url);
+ const qs=x.iv||[];$('#iv-list').innerHTML=qs.map((q,i)=>`<li data-i="${i}" class="${i===IVQ?'on':''}">${esc(q)}</li>`).join('');
+}
+const QBANK=['Giới thiệu ngắn về bản thân và vì sao bạn ứng tuyển vị trí {r}.','Kể về dự án bạn tự hào nhất: vai trò của bạn, khó khăn và kết quả.','Yêu cầu của tin có {k}. Bạn đã dùng nó trong tình huống nào?','Kể một lần bạn mắc lỗi hoặc trễ hạn. Bạn đã xử lý thế nào?','Vì sao bạn chọn {c}? Bạn biết gì về công ty?','Hai năm tới bạn muốn phát triển ra sao ở vị trí này?'];
+
+/* ---------- CV và thư ---------- */
+function letterTpl(x,p,lang){
+ const f=factors(x,p),k=(f.hit.length?f.hit:(p.skills||[]).slice(0,4)).join(', '),n=p.name||(lang==='en'?'[Your name]':'[Tên bạn]');
+ if(lang==='en')return `## Summary\n${p.role||'Candidate'} with ${p.years||0} year(s) of experience. Strengths: ${k||'—'}. Looking to contribute as ${x.title} at ${x.company||'your company'}.\n\n## Skills that match this posting\n${(f.hit.length?f.hit:(p.skills||[]).slice(0,6)).map(s=>'- '+s).join('\n')||'- Add your skills in the profile'}\n\n## Cover letter\nDear ${x.company||''} Hiring Team,\n\nI am applying for the ${x.title} position. With ${p.years||0} year(s) of hands-on experience in ${k||'this field'}, I can contribute from day one.\n\n${p.goal?'My goal for the next few years: '+p.goal+'. ':''}I would welcome the chance to discuss how I can help your team.\n\nBest regards,\n${n}\n\n(Soạn theo mẫu. Bật AI để viết sát tin hơn.)`;
+ return `## Tóm tắt\n${p.role||'Ứng viên'}, ${p.years||0} năm kinh nghiệm. Thế mạnh: ${k||'chưa ghi kỹ năng'}. Mong muốn đóng góp ở vị trí ${x.title} tại ${x.company||'quý công ty'}.\n\n## Kỹ năng khớp với tin\n${(f.hit.length?f.hit:(p.skills||[]).slice(0,6)).map(s=>'- '+s).join('\n')||'- Thêm kỹ năng trong Hồ sơ'}\n\n## Thư xin việc\nKính gửi bộ phận tuyển dụng ${x.company||''},\n\nTôi là ${n}, xin ứng tuyển vị trí ${x.title}. Với ${p.years||0} năm làm việc thực tế với ${k||'các công việc liên quan'}, tôi tin mình có thể bắt nhịp nhanh và đóng góp ngay.\n\n${p.goal?'Định hướng của tôi: '+p.goal+'. ':''}Rất mong có dịp trao đổi thêm với anh chị.\n\nTrân trọng,\n${n}\n\n(Soạn theo mẫu. Bật AI để viết sát tin hơn.)`;
+}
+
+/* ---------- theo dõi và kết quả ---------- */
+function renderTrack(){
+ const L=S.saved.slice().sort((a,b)=>STATUSES.indexOf(b.status)-STATUSES.indexOf(a.status)||b.updatedAt-a.updatedAt),late=L.filter(stale);
+ $('#remind').textContent=late.length?`${late.length} đơn đã nộp quá 10 ngày chưa có hồi âm: ${late.map(x=>x.company||x.title).join(', ')}. Bấm “Thư hỏi lại” để soạn email.`:'';
+ $('#ttable tbody').innerHTML=L.length?L.map(x=>{const u=okUrl(x.url);return `<tr data-id="${esc(x.id)}"><td>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(x.title)}</a>`:esc(x.title)}<br><small>${esc(x.company||'')} · ${esc(SRCN[x.src]||x.src||'')}</small></td>
+<td><select data-act="st" aria-label="Trạng thái">${STATUSES.map(s=>`<option${s===x.status?' selected':''}>${s}</option>`).join('')}</select></td>
+<td><input type="date" data-act="ad" value="${ymd(x.appliedAt)}" aria-label="Ngày nộp"></td><td>${dmy(x.updatedAt)}${stale(x)?'<br><span class="late">Nên hỏi lại</span>':''}</td>
+<td><input data-act="note" value="${esc(x.note||'')}" placeholder="Ghi chú" aria-label="Ghi chú"></td><td><button class="sm" data-act="fu">Thư hỏi lại</button></td></tr>`}).join(''):'<tr><td colspan="6"><div class="empty">Chưa có tin nào để theo dõi.</div></td></tr>';
+}
+function bars(rows){const m=Math.max(1,...rows.map(r=>r[1]));return rows.map(([n,v])=>`<div class="brow"><span>${esc(n)}</span><span class="bt"><i style="width:${Math.round(v/m*100)}%"></i></span><span class="bv">${v}</span></div>`).join('')}
+function renderStats(){
+ const L=S.saved,ap=L.filter(x=>x.status!=='Đã lưu'),rs=L.filter(x=>RESP.includes(x.status)),iv=L.filter(x=>x.status==='Phỏng vấn'||x.status==='Nhận offer'),of=L.filter(x=>x.status==='Nhận offer'),rate=ap.length?Math.round(rs.length/ap.length*100):0;
+ $('#k-title').textContent=!L.length?'Chưa có dữ liệu, hãy lưu và nộp vài tin':!ap.length?`Đã lưu ${L.length} tin, chưa nộp đơn nào`:`Đã nộp ${ap.length} đơn, ${rs.length} nơi phản hồi (${rate}%)`;
+ $('#kpis').innerHTML=[['Tin đã lưu',L.length],['Đơn đã nộp',ap.length],['Có phản hồi',rs.length],['Phỏng vấn',iv.length],['Nhận offer',of.length],['Cần hỏi lại',L.filter(stale).length]].map(([n,v])=>`<div class="kpi"><b>${v}</b><span>${n}</span></div>`).join('');
+ $('#k-status').innerHTML=bars(STATUSES.map(s=>[s,L.filter(x=>x.status===s).length]));
+ const by={};L.forEach(x=>{const n=SRCN[x.src]||x.src||'Khác';by[n]=(by[n]||0)+1});$('#k-src').innerHTML=Object.keys(by).length?bars(Object.entries(by).sort((a,b)=>b[1]-a[1])):'<p class="mute">Chưa có tin.</p>';
+}
+function renderStatus(){
+ const p=S.profile,ap=S.saved.filter(x=>x.status!=='Đã lưu').length,lt=S.saved.filter(stale).length;
+ $('#status').innerHTML=`<h3>Tình trạng của bạn</h3><ul class="st"><li><b>${p?esc(p.role||'Đã có hồ sơ'):'Chưa có hồ sơ'}</b><span>${p?`${(p.skills||[]).length} kỹ năng, ${p.years||0} năm kinh nghiệm`:'Viết hồ sơ để app chấm độ hợp từng tin'}</span></li>
+<li><b>${S.saved.length?S.saved.length+' tin đã lưu':'Chưa lưu tin nào'}</b><span>${S.saved.length?'Xem và chấm lại ở Quét tin':'Bấm “Lưu tin” trong kết quả tìm kiếm'}</span></li><li><b>${ap} đơn đã nộp</b><span>${lt?lt+' nơi quá 10 ngày chưa hồi âm':'Chưa có đơn cần hỏi lại'}</span></li></ul>
+<div class="acts"><a class="btn pri" href="#ho-so">${p?'Sửa hồ sơ':'Viết hồ sơ'}</a>${p?'<a class="btn" href="#quet-tin">Quét tin</a>':'<button id="sample2">Xem hồ sơ mẫu</button>'}</div>`;
+}
+
+/* ---------- hồ sơ ---------- */
+const PF=()=>$('#pform').elements;
+function fillProfile(p){p=p||{};const e=PF();e.fullname.value=p.name||'';e.role.value=p.role||'';e.years.value=p.years??'';e.salary.value=p.salary||'';e.skills.value=(p.skills||[]).join(', ');e.values.value=p.values||'';e.goal.value=p.goal||'';e.cv.value=p.cv||'';
+ $$('#p-locs input').forEach(i=>i.checked=(p.locs||[]).includes(i.value));$$('#p-types input').forEach(i=>i.checked=(p.types||[]).includes(i.value))}
+function readProfile(){const e=PF();return{name:e.fullname.value.trim(),role:e.role.value.trim(),years:e.years.value===''?0:+e.years.value,salary:+e.salary.value||0,skills:e.skills.value.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean).slice(0,40),values:e.values.value.trim(),goal:e.goal.value.trim(),cv:e.cv.value.trim(),locs:$$('#p-locs input:checked').map(i=>i.value),types:$$('#p-types input:checked').map(i=>i.value)}}
+const SAMPLE_PROFILE={name:'Lê Minh An',role:'Frontend Developer',years:1,salary:15,skills:['React','TypeScript','JavaScript','Next.js','Tailwind CSS','REST API','Git'],locs:['dn','remote'],types:['full','remote'],values:'Có review code kỹ, làm sản phẩm thật, giờ giấc linh hoạt',goal:'Lên Middle Frontend trong 2 năm, học thêm Node.js',cv:'Frontend Developer 1 năm tại một công ty phần mềm ở Đà Nẵng: xây trang quản trị bằng React và TypeScript, tối ưu tốc độ tải trang, viết test cho các component.\nThực tập 6 tháng: làm giao diện landing page với Next.js và Tailwind.\nCử nhân Công nghệ thông tin.'};
+
+/* ---------- định tuyến ---------- */
+const VIEWS=['bat-dau','ho-so','search','quet-tin','lam-don','cv-thu','theo-doi','ket-qua'];
+const RENDER={'bat-dau':renderStatus,'ho-so':()=>{fillProfile(WANT_SAMPLE?SAMPLE_PROFILE:S.profile);if(WANT_SAMPLE){$('#pmsg').textContent='Đây là hồ sơ mẫu của một người giả định. Sửa thành thông tin của bạn rồi bấm Lưu.';WANT_SAMPLE=false}},search:()=>{renderChips();renderLinks();renderResults()},'quet-tin':renderSaved,'lam-don':renderJudge,'cv-thu':()=>pickOpts($('#c-pick')),'theo-doi':renderTrack,'ket-qua':renderStats};
+function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'bat-dau';$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$$('#tabs a').forEach(a=>{const on=a.getAttribute('href')==='#'+v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});RENDER[v]();if(h)window.scrollTo(0,0)}
+
+/* ---------- khởi tạo ---------- */
+const locOpts=LOCS.map(l=>`<option value="${l.k}">${esc(l.vi)}</option>`).join('');$('#ql').innerHTML=locOpts;$('#s-l').innerHTML=locOpts;
+$('#s-e').innerHTML=EXPS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+$('#p-locs').innerHTML=LOCS.filter(l=>l.k!=='all').map(l=>`<label><input type="checkbox" value="${l.k}">${esc(l.vi)}</label>`).join('');
+$('#p-types').innerHTML=TYPES.map(([k,n])=>`<label><input type="checkbox" value="${k}">${n}</label>`).join('');
+$('#persona').insertAdjacentHTML('beforeend',PERSONAS.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join(''));
+function defaults(){const p=S.profile||{},l=S.last||{};$('#s-q').value=$('#s-q').value||l.q||p.role||'';$('#qq').value=$('#qq').value||l.q||p.role||'';const lk=l.loc||(p.locs||[])[0]||'all';$('#s-l').value=lk;$('#ql').value=lk;
+ $('#s-e').value=l.exp||(S.profile?(p.years<0.5?'fresher':p.years<3?'1-2':p.years<6?'3-5':'5+'):'all')}
+defaults();
+
+$('#qform').addEventListener('submit',e=>{e.preventDefault();$('#s-q').value=$('#qq').value.trim();$('#s-l').value=$('#ql').value;location.hash='search';runSearch(false)});
+$('#sform').addEventListener('submit',e=>{e.preventDefault();runSearch(false)});
+$('#more').addEventListener('click',()=>runSearch(true));
+['#s-e','#s-s','#s-t','#s-d','#s-dl','#s-ns','#rsort','#s-l'].forEach(s=>$(s).addEventListener('change',()=>{renderResults();renderLinks()}));
+$('#rfilter').addEventListener('input',renderResults);$('#s-q').addEventListener('change',renderLinks);
+$('#results').addEventListener('click',onJobClick);$('#saved').addEventListener('click',onJobClick);
+$('#cform').addEventListener('submit',e=>{e.preventDefault();const n=$('#c-n').value.trim(),u=$('#c-u').value.trim();if(!okUrl(u)||!u.includes('{q}')){toast('Link phải bắt đầu bằng https:// và có {q}');return}S.custom.push({n,u});persist();$('#c-n').value='';$('#c-u').value='';renderLinks()});
+$('#clist').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;S.custom.splice(+b.dataset.i,1);persist();renderLinks()});
+
+$('#pform').addEventListener('submit',e=>{e.preventDefault();S.profile=readProfile();persist();$('#pmsg').textContent='Đã lưu hồ sơ.';toast('Đã lưu hồ sơ');defaults()});
+$('#sample').addEventListener('click',()=>{fillProfile(SAMPLE_PROFILE);$('#pmsg').textContent='Đây là hồ sơ mẫu của một người giả định. Sửa thành thông tin của bạn rồi bấm Lưu.'});
+$('#status').addEventListener('click',e=>{if(e.target.id==='sample2'){WANT_SAMPLE=true;location.hash='ho-so'}});
+$('#persona').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const p=PERSONAS[+b.dataset.i];$$('#persona button').forEach(x=>x.classList.toggle('on',x===b));if(p[1]!==null)PF().years.value=p[1];$('#s-e').value=p[2];$('#pmsg').textContent='Đã chọn: '+p[0]+'. Bộ lọc kinh nghiệm trong Search cũng đổi theo.'});
+$('#aicv').addEventListener('click',e=>busy(e.currentTarget,async()=>{
+ const cv=PF().cv.value.trim();if(cv.length<40){toast('Dán CV vào ô cuối trước đã');return}
+ const d=await askAI('Đọc CV dưới đây và trả về JSON đúng dạng {"name":"","role":"vị trí phù hợp nhất, ngắn","years":0,"skills":["tối đa 20 kỹ năng, ngắn gọn"],"goal":""}. years là tổng số năm kinh nghiệm làm việc, tính cả thực tập theo tỉ lệ, dạng số. Chỉ dùng thông tin có trong CV, không đoán thêm.\n\nCV:\n'+cv.slice(0,9000),true);
+ if(!d||typeof d!=='object')throw new Error('AI trả về sai định dạng');const el=PF();
+ if(d.name&&!el.fullname.value)el.fullname.value=d.name;if(d.role&&!el.role.value)el.role.value=d.role;if(d.years!=null&&el.years.value==='')el.years.value=+d.years||0;
+ if(Array.isArray(d.skills)){const cur=el.skills.value.split(',').map(s=>s.trim()).filter(Boolean);const lc=new Set(cur.map(norm));d.skills.forEach(s=>{if(s&&!lc.has(norm(s))){cur.push(String(s));lc.add(norm(s))}});el.skills.value=cur.join(', ')}
+ if(d.goal&&!el.goal.value)el.goal.value=d.goal;$('#pmsg').textContent='AI đã điền các ô còn trống. Kiểm tra lại rồi bấm Lưu.'}));
+
+$('#uform').addEventListener('submit',e=>{e.preventDefault();const url=$('#u-url').value.trim(),btn=e.submitter||$('#uform button');
+ if(!LIVE){$('#umsg').textContent='Đọc link cần file api/index.js trên Vercel (hoặc worker.js trên Cloudflare). Ở bản này hãy dán nội dung tin vào ô bên cạnh.';return}
+ busy(btn,async()=>{const it=await scanUrl(url);it.src='link';it.id='link:'+url;it.url=okUrl(it.url)||okUrl(url);if(!it.url)throw new Error('Link cần bắt đầu bằng https://');saveItem(it);$('#u-url').value='';$('#umsg').textContent='Đã lưu: '+it.title;renderSaved()})});
+$('#tform').addEventListener('submit',e=>{e.preventDefault();const it={id:'manual:'+Date.now(),src:'manual',title:$('#t-title').value.trim(),company:$('#t-co').value.trim(),location:$('#t-loc').value.trim(),desc:$('#t-desc').value.trim(),url:''};saveItem(it);e.target.reset();renderSaved();toast('Đã lưu tin')});
+$('#q60').addEventListener('change',renderSaved);
+$('#rescan').addEventListener('click',()=>{renderSaved();toast(S.profile?'Đã chấm lại theo hồ sơ mới nhất':'Viết hồ sơ trước để chấm điểm')});
+
+$('#a-pick').addEventListener('change',e=>{CUR=e.target.value;IVQ=-1;$('#iv-out').textContent='';renderJudge()});
+$('#a-read').addEventListener('click',e=>busy(e.currentTarget,async()=>{const x=findSaved(CUR);const it=await scanUrl(x.url);['desc','deadline','salary','company','location','type','posted'].forEach(k=>{if(it[k]&&(!x[k]||k==='desc'))x[k]=it[k]});persist();renderJudge();toast(it.desc?'Đã đọc mô tả đầy đủ':'Trang không cho đọc mô tả')}));
+$('#a-ai').addEventListener('click',e=>busy(e.currentTarget,async()=>{
+ const x=findSaved(CUR);if(!S.profile){toast('Viết hồ sơ trước để AI chấm');return}if(!hasAI())throw new Error('no-ai');
+ const d=await askAI('Chấm mức phù hợp giữa ứng viên và tin tuyển dụng. Trả về JSON đúng dạng {"skills":{"score":0,"why":""},"experience":{"score":0,"why":""},"culture":{"score":0,"why":""},"workplace":{"score":0,"why":""},"direction":{"score":0,"why":""},"verdict":"Nên nộp | Cân nhắc | Không nên","missing":["kỹ năng còn thiếu"],"tips":["tối đa 3 việc nên làm trước khi nộp"]}. score từ 0 đến 100. why một câu tiếng Việt. Nếu tin thiếu thông tin thì nói rõ là thiếu, không đoán.\n\nỨNG VIÊN:\n'+profText(S.profile)+'\n\nTIN TUYỂN DỤNG:\n'+jobText(x),true);
+ const g=k=>d&&d[k]&&typeof d[k]==='object'?{score:Math.max(0,Math.min(100,+d[k].score||0)),why:String(d[k].why||'')}:null;
+ const f={skills:g('skills'),exp:g('experience'),cult:g('culture'),work:g('workplace'),dir:g('direction')};if(!f.skills)throw new Error('AI trả về sai định dạng');
+ const w={skills:.3,exp:.25,work:.2,dir:.15,cult:.1};let t=0;for(const k in w)t+=(f[k]?f[k].score:50)*w[k];
+ x.ai={f,total:Math.round(t),verdict:String(d.verdict||''),missing:(d.missing||[]).map(String).slice(0,10),tips:(d.tips||[]).map(String).slice(0,5),at:Date.now()};persist();renderJudge()}));
+$('#iv-gen').addEventListener('click',e=>busy(e.currentTarget,async()=>{
+ const x=findSaved(CUR);let qs=null;
+ if(hasAI()){try{const d=await askAI('Tạo 6 câu hỏi phỏng vấn tiếng Việt sát với tin tuyển dụng này: 3 câu chuyên môn, 2 câu hành vi, 1 câu về công ty. Trả về JSON {"questions":["..."]}.\n\nTIN:\n'+jobText(x)+(S.profile?'\n\nỨNG VIÊN:\n'+profText(S.profile):''),true);qs=d&&Array.isArray(d.questions)?d.questions.map(String).slice(0,8):null}catch(err){qs=null}}
+ if(!qs){const k=(x.tags||[])[0]||(S.profile&&S.profile.skills||[])[0]||'kỹ năng chính';qs=QBANK.map(q=>q.replace('{r}',x.title).replace('{c}',x.company||'công ty này').replace('{k}',k));if(!hasAI())toast('Đang dùng bộ câu hỏi mẫu, bật AI để có câu hỏi sát tin hơn')}
+ x.iv=qs;IVQ=0;persist();renderJudge()}));
+$('#iv-list').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;IVQ=+li.dataset.i;renderJudge();$('#iv-ans').focus()});
+$('#iv-fb').addEventListener('click',e=>busy(e.currentTarget,async()=>{
+ const x=findSaved(CUR),q=(x.iv||[])[IVQ],a=$('#iv-ans').value.trim();if(!q){toast('Tạo và chọn một câu hỏi trước');return}if(a.length<20){toast('Viết câu trả lời dài hơn một chút');return}
+ if(!hasAI()){$('#iv-out').textContent='Tự kiểm tra theo STAR:\n- Tình huống: bối cảnh có rõ không?\n- Nhiệm vụ: bạn chịu trách nhiệm phần nào?\n- Hành động: bạn đã làm gì, dùng công cụ gì?\n- Kết quả: có con số hoặc thay đổi cụ thể không?\nBật AI để nhận góp ý chi tiết.';return}
+ $('#iv-out').textContent=await askAI('Bạn là người phỏng vấn cho vị trí "'+x.title+'" tại '+(x.company||'công ty')+'. Câu hỏi: "'+q+'". Câu trả lời của ứng viên: "'+a.slice(0,3000)+'". Góp ý bằng tiếng Việt, dưới 180 chữ, gồm: Điểm tốt; Điểm còn thiếu; Gợi ý trả lời tốt hơn theo STAR. Không dùng markdown đậm.',false)}));
+
+$('#c-pick').addEventListener('change',e=>CUR=e.target.value);
+$('#c-go').addEventListener('click',e=>busy(e.currentTarget,async()=>{
+ const x=findSaved($('#c-pick').value);if(!x){toast('Lưu một tin trước đã');return}if(!S.profile){toast('Viết hồ sơ trước đã');location.hash='ho-so';return}
+ const lang=$('#c-lang').value;CUR=x.id;
+ if(!hasAI()){$('#c-out').textContent=letterTpl(x,S.profile,lang);$('#cmsg').textContent='Soạn theo mẫu vì AI chưa bật.';return}
+ $('#c-out').textContent=await askAI(`Viết bằng ${lang==='en'?'tiếng Anh':'tiếng Việt'} cho ứng viên dưới đây, nhắm đúng tin tuyển dụng:\n1) "## ${lang==='en'?'Summary':'Tóm tắt'}": 3 câu tóm tắt CV.\n2) "## ${lang==='en'?'Highlights':'Kinh nghiệm nổi bật'}": 5 gạch đầu dòng viết lại kinh nghiệm theo yêu cầu của tin, chỉ dùng sự thật có trong hồ sơ; chỗ cần số liệu mà hồ sơ không có thì ghi (điền số liệu).\n3) "## ${lang==='en'?'Cover letter':'Thư xin việc'}": dưới 250 chữ, giọng tự nhiên.\nKhông bịa kinh nghiệm, bằng cấp, công ty.\n\nỨNG VIÊN:\n${profText(S.profile)}\n\nTIN:\n${jobText(x)}`,false);$('#cmsg').textContent='Đã viết xong, đọc lại và sửa trước khi gửi.'}));
+$('#c-copy').addEventListener('click',async()=>{const t=$('#c-out').textContent;if(!t){toast('Chưa có nội dung');return}try{await navigator.clipboard.writeText(t);toast('Đã sao chép')}catch(e){const r=document.createRange();r.selectNodeContents($('#c-out'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Đã chọn sẵn chữ, nhấn giữ để sao chép')}});
+
+$('#ttable').addEventListener('change',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;const x=findSaved(tr.dataset.id);if(!x)return;const a=e.target.dataset.act;
+ if(a==='st'){setStatus(x,e.target.value);renderTrack()}else if(a==='ad'){const v=e.target.value.split('-');x.appliedAt=v.length===3?new Date(+v[0],+v[1]-1,+v[2]).getTime():null;x.updatedAt=Date.now();persist();renderTrack()}else if(a==='note'){x.note=e.target.value;persist()}});
+$('#ttable').addEventListener('click',e=>{const b=e.target.closest('button[data-act="fu"]');if(!b)return;const x=findSaved(b.closest('tr').dataset.id);busy(b,async()=>{
+ const n=(S.profile&&S.profile.name)||'Tên bạn',days=x.appliedAt?Math.floor((Date.now()-x.appliedAt)/DAY):null;
+ let t=`Tiêu đề: Hỏi thăm kết quả ứng tuyển vị trí ${x.title}\n\nKính gửi bộ phận tuyển dụng ${x.company||''},\n\nTôi là ${n}, đã nộp hồ sơ cho vị trí ${x.title}${x.appliedAt?' ngày '+dmy(x.appliedAt):''}. Tôi vẫn rất quan tâm đến vị trí này và muốn hỏi thăm tiến độ xét duyệt hồ sơ. Nếu cần thêm thông tin, tôi luôn sẵn sàng bổ sung.\n\nTrân trọng,\n${n}`;
+ if(hasAI())t=await askAI(`Viết email tiếng Việt ngắn (dưới 120 chữ), lịch sự, hỏi lại kết quả ứng tuyển. Vị trí: ${x.title}. Công ty: ${x.company||''}. Đã nộp ${days!==null?days+' ngày trước':'cách đây hơn 10 ngày'}. Người gửi: ${n}. Có dòng "Tiêu đề:" ở đầu.`,false);
+ $('#fu-out').textContent=t;$('#fu-out').scrollIntoView({behavior:'smooth',block:'nearest'})})});
+
+addEventListener('hashchange',route);route();renderLinks();
+}
+</script>
+</body>
+</html>
