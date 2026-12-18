@@ -82,7 +82,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   <div>
    <p class="kick">Dành cho người đang tìm việc</p>
    <h1>Đọc tin, viết đơn, luyện phỏng vấn trên mọi trang việc làm</h1>
-   <p class="lede">Gõ vị trí bạn muốn, Search Việc tìm cùng lúc các tin đang đăng thật trên VietnamWorks, TopDev, LinkedIn và các trang việc remote, chấm độ hợp với hồ sơ của bạn rồi giúp viết CV, thư xin việc.</p>
+   <p class="lede">Gõ vị trí bạn muốn, Search Việc tìm cùng lúc các tin đang đăng thật trên VietnamWorks, TopCV, CareerViet, CareerLink, JobsGO, TopDev và Remotive, chấm độ hợp với hồ sơ của bạn rồi giúp viết CV, thư xin việc.</p>
    <form id="qform" class="qform">
     <input id="qq" placeholder="Vị trí hoặc kỹ năng, ví dụ: frontend, kế toán" aria-label="Vị trí hoặc kỹ năng" required>
     <select id="ql" aria-label="Nơi làm"></select>
@@ -103,7 +103,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   <div class="how">
    <div><h3>Cách dùng</h3><ol><li>Viết hồ sơ một lần, app nhớ trên trình duyệt này.</li><li>Vào Search, gõ vị trí, chọn nơi làm và mức kinh nghiệm.</li><li>Lưu tin thấy hợp, sang Làm đơn để chấm kỹ và luyện phỏng vấn.</li><li>Viết CV và thư theo từng tin, nộp xong thì đổi trạng thái trong Theo dõi.</li></ol></div>
    <div><h3>Dữ liệu của bạn</h3><p class="mute">Hồ sơ, tin đã lưu và bảng theo dõi chỉ nằm trên thiết bị này, không cần tài khoản. AI chỉ chạy khi bạn bấm nút. Tin tuyển dụng luôn lấy trực tiếp từ trang gốc, bấm vào tiêu đề để nộp trên trang đó.</p>
-    <details id="deploy"><summary>Đưa lên web để đọc tin trực tiếp</summary><ol><li>Vercel: tạo repo GitHub gồm <b>index.html</b>, <b>vercel.json</b>, <b>package.json</b> và <b>api/index.js</b>, rồi vào Vercel, Add New, Project, Import repo đó, Deploy.</li><li>Bật AI: Vercel, Settings, Environment Variables, thêm <b>LLM_BASE_URL</b>, <b>LLM_API_KEY</b>, <b>LLM_MODEL</b>, rồi Redeploy.</li><li>Hoặc Cloudflare: tạo Worker mới, Edit code, dán toàn bộ <b>worker.js</b>, Deploy.</li><li>Mở trang vừa deploy, góc trên hiện “Đọc tin trực tiếp” là xong.</li></ol></details>
+    <details id="deploy"><summary>Đưa lên web để đọc tin trực tiếp</summary><ol><li>Vercel: tạo repo GitHub gồm <b>index.html</b>, <b>vercel.json</b>, <b>package.json</b> và <b>api/index.js</b>, rồi vào Vercel, Add New, Project, Import repo đó, Deploy.</li><li>Bật AI: Vercel, Settings, Environment Variables, thêm <b>LLM_BASE_URL</b>, <b>LLM_API_KEY</b>, <b>LLM_MODEL</b>, rồi Redeploy.</li><li>Lưu tin vào D1 (tuỳ chọn): thêm <b>CF_ACCOUNT_ID</b>, <b>CF_API_TOKEN</b>, <b>D1_DATABASE_ID</b> trong Environment Variables, rồi Redeploy.</li><li>Hoặc Cloudflare: tạo Worker mới, Edit code, dán toàn bộ <b>worker.js</b>, gắn D1 tên biến <b>DB</b>, Deploy.</li><li>Mở trang vừa deploy, góc trên hiện “Đọc tin trực tiếp” là xong.</li></ol></details>
    </div>
   </div>
  </div></div>
@@ -141,6 +141,7 @@ fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px;
 .sform .go{grid-column:1/-1;min-height:52px;font-size:17px}
 .note{margin:16px 0;padding:14px 16px;border-radius:12px;background:var(--warnbg);color:var(--ink);border:1px solid var(--line)}.note ol{margin:8px 0 0;padding-left:20px}.note li{margin:4px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}.chip{font-size:14px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.mon{margin:4px 0 6px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.mon table{margin-top:10px;font-size:14px}.mon td{word-break:break-word}.s-ok{color:var(--ok);font-weight:600}.s-err{color:var(--bad);font-weight:600}.s-na{color:var(--mute);font-weight:600}.mon-ev{font-size:13px;color:var(--mute);margin-top:10px}.mon td::before{color:var(--mute);font-weight:400}#mon-sum{display:block;font-weight:500}.mon-ev li{margin:3px 0}
 .chip.ok{background:var(--okbg);border-color:transparent}.chip.err{background:var(--accbg);color:var(--bad);border-color:transparent}.chip.load{animation:pulse 1s ease-in-out infinite alternate}.chip.off{opacity:.65}
 @keyframes pulse{to{opacity:.45}}
 .rbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}.rbar b{flex:1 1 220px;font-size:17px}.rbar input{flex:1 1 200px;width:auto}.rbar select{width:auto;flex:0 1 180px}
@@ -174,6 +175,11 @@ fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px;
  </form>
  <div id="pnote" class="note" hidden>Bạn đang mở bản xem trước trên Claude. Trang ở đây không được phép tải dữ liệu từ trang khác, nên chưa đọc tin trực tiếp được. Các nút “Mở kết quả thật” bên dưới vẫn mở danh sách tin đang đăng trên từng trang. Đưa file worker.js lên Cloudflare (xem mục Bắt đầu) để tìm và đọc tin ngay trong app.</div>
  <div class="chips" id="chips" aria-live="polite"></div>
+ <details class="mon" id="mon"><summary>Trạng thái nguồn và kho tin <span id="mon-sum" class="msg"></span></summary>
+  <div class="acts" style="margin-top:4px"><button type="button" id="mon-refresh" class="sm">Làm mới trạng thái</button><button type="button" id="kho-btn" class="sm">Tìm trong kho D1</button><span id="kho-msg" class="msg" aria-live="polite"></span></div>
+  <table class="stack" id="mon-table"><thead><tr><th>Nguồn</th><th>Trạng thái</th><th>Lỗi hoặc lý do</th><th>Lần chạy cuối</th><th>Tin lần cuối</th><th>Thành công</th></tr></thead><tbody></tbody></table>
+  <div id="mon-events" class="mon-ev"></div>
+ </details>
  <div class="rbar"><b id="rcount">Chưa tìm</b><input id="rfilter" placeholder="Lọc trong kết quả: công ty, kỹ năng…" aria-label="Lọc trong kết quả"><select id="rsort" aria-label="Sắp xếp"><option value="fit">Hợp nhất trước</option><option value="new">Mới đăng trước</option><option value="dl">Sắp hết hạn trước</option></select></div>
  <div id="results" class="jobs"><div class="empty">Gõ vị trí rồi bấm tìm. Kết quả từ từng trang hiện ra ngay khi trang đó trả lời.</div></div>
  <div class="acts"><button id="more" hidden>Tải thêm kết quả</button></div>
@@ -301,7 +307,7 @@ const LOCS=[
 ];
 const locOf=k=>LOCS.find(l=>l.k===k)||LOCS[0];
 const EXPS=[['all','Mọi mức'],['intern','Thực tập'],['fresher','Mới tốt nghiệp, dưới 1 năm'],['1-2','1 đến 2 năm'],['3-5','3 đến 5 năm'],['5+','Trên 5 năm']];
-const SOURCES=[{id:'vnw',n:'VietnamWorks',g:'vn',pg:1},{id:'topdev',n:'TopDev',g:'vn',pg:1},{id:'linkedin',n:'LinkedIn',g:'vn',pg:1},{id:'remotive',n:'Remotive',g:'rm'},{id:'remoteok',n:'RemoteOK',g:'rm'},{id:'jobicy',n:'Jobicy',g:'rm'},{id:'himalayas',n:'Himalayas',g:'rm',pg:1}];
+const SOURCES=[{id:'vnw',n:'VietnamWorks',g:'vn',pg:1},{id:'topcv',n:'TopCV',g:'vn',pg:1},{id:'careerviet',n:'CareerViet',g:'vn',pg:1},{id:'careerlink',n:'CareerLink',g:'vn',pg:1},{id:'jobsgo',n:'JobsGO',g:'vn',pg:1},{id:'vieclam24h',n:'Vieclam24h',g:'vn',na:1},{id:'topdev',n:'TopDev',g:'vn',pg:1},{id:'linkedin',n:'LinkedIn',g:'vn',na:1},{id:'remotive',n:'Remotive',g:'rm'}];
 const SRCN=Object.assign(Object.fromEntries(SOURCES.map(s=>[s.id,s.n])),{manual:'Dán tay',link:'Từ link'});
 const LINKS=[
  ['TopCV','topcv.vn',q=>`https://www.topcv.vn/tim-viec-lam-${slug(q)}`],
@@ -329,7 +335,7 @@ const KEY='searchviec.v1';
 let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
 S=Object.assign({profile:null,saved:[],custom:[],last:null},S||{});
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let LIVE=false,DIRECT=false,AIW=false,SAMPLE=null,API='path',HEALTH_WHY='',R=[],RST={},PAGE=0,LASTQ=null,CUR=null,IVQ=-1,WANT_SAMPLE=false;
+let LIVE=false,DIRECT=false,AIW=false,SAMPLE=null,HEALTH=null,MONDATA=null,API='path',HEALTH_WHY='',R=[],RST={},PAGE=0,LASTQ=null,CUR=null,IVQ=-1,WANT_SAMPLE=false;
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),3200)}
 const toDate=v=>{if(v===null||v===undefined||v==='')return null;const d=typeof v==='number'?new Date(v<1e12?v*1000:v):new Date(v);return isNaN(d)?null:d};
@@ -341,9 +347,9 @@ const ymd=v=>{const d=toDate(v);return d?`${d.getFullYear()}-${pad(d.getMonth()+
 
 /* ---------- lương: quy về VND/tháng ---------- */
 function pnum(n){return /^\d{1,3}([.,]\d{3})+$/.test(n)?+n.replace(/[.,]/g,''):+n.replace(',','.')}
-function conv(lo,hi,cur,per){const k=String(cur||'USD').toUpperCase()==='VND'?1:USD,d=per==='year'?12:1;return{min:Math.round(lo*k/d),max:Math.round(hi*k/d)}}
+function conv(lo,hi,cur,per){const k=String(cur||'USD').toUpperCase()==='VND'?1:USD,d=per==='year'?12:per==='hour'?1/176:1;lo=lo==null?hi:lo;hi=hi==null?lo:hi;return{min:Math.round(lo*k/d),max:Math.round(hi*k/d)}}
 function salVND(it){
- if(it.sal&&(it.sal.min||it.sal.max))return conv(it.sal.min||it.sal.max,it.sal.max||it.sal.min,it.sal.cur,it.sal.per);
+ if(it.sal&&(it.sal.min||it.sal.max))return conv(it.sal.min,it.sal.max,it.sal.cur,it.sal.per);
  const s=norm(it.salary||'');if(!s||/thuong luong|negotiable|canh tranh|competitive|thoa thuan/.test(s))return null;
  const nums=(s.match(/\d[\d.,]*/g)||[]).map(pnum).filter(n=>n>0);if(!nums.length)return null;
  const cur=/\$|usd/.test(s)?'USD':'VND',per=/year|annual|\/yr|yearly|per annum|\/nam\b/.test(s)?'year':'month';
@@ -394,26 +400,27 @@ const profText=p=>[`Tên: ${p.name||''}`,`Vị trí mong muốn: ${p.role||''}`,
 const jobText=x=>[`Vị trí: ${x.title}`,`Công ty: ${x.company||''}`,`Nơi làm: ${x.location||''}`,`Lương: ${x.salary||'không ghi'}`,`Cấp bậc: ${x.level||''}`,`Hình thức: ${x.type||''}`,`Kỹ năng, thẻ: ${(x.tags||[]).join(', ')}`,`Hạn nộp: ${x.deadline?dmy(x.deadline):'không ghi'}`,`Nguồn: ${SRCN[x.src]||x.src} ${x.url||''}`,`Mô tả:\n${(x.desc||'(chưa có mô tả, chỉ có tiêu đề)').slice(0,7000)}`].join('\n');
 
 /* ---------- chế độ chạy ---------- */
-function modeUI(){const m=$('#mode');m.textContent=LIVE?'Đọc tin trực tiếp':DIRECT?'Bản một file':'Bản xem trước';m.className='mode'+(LIVE||DIRECT?' on':'');const n=$('#pnote');n.hidden=LIVE;if(DIRECT){n.innerHTML=`<b>Chưa kết nối được máy chủ tìm tin.</b> Lý do: ${esc(HEALTH_WHY)}. App đang chạy một mình file index.html nên chỉ đọc được các trang việc remote quốc tế. Cách sửa trên Vercel:<ol><li>Trong repo GitHub phải có thư mục <b>api</b> chứa file <b>index.js</b>, nằm cùng cấp với <b>index.html</b>. Tạo bằng Add file, Create new file, gõ tên <b>api/index.js</b>, dán nội dung file, Commit.</li><li>Nếu các file nằm trong một thư mục con của repo: Vercel, Settings, Build and Deployment, Root Directory, chọn thư mục đó, Save.</li><li>Vercel, Deployments, Redeploy. Mở <a href="/api/health" target="_blank" rel="noopener">/api/health</a>, thấy "ok":true là xong, tải lại trang này.</li></ol>`;renderChips();return}n.textContent='Bạn đang mở bản xem trước trên Claude. Trang ở đây không được phép tải dữ liệu từ trang khác, nên chưa đọc tin trực tiếp được. Các nút “Mở kết quả thật” bên dưới vẫn mở danh sách tin đang đăng trên từng trang. Deploy lên Vercel hoặc Cloudflare (xem mục Bắt đầu) để tìm và đọc tin ngay trong app.';renderChips()}
+function modeUI(){const m=$('#mode');m.textContent=LIVE?'Đọc tin trực tiếp':DIRECT?'Bản một file':'Bản xem trước';m.className='mode'+(LIVE||DIRECT?' on':'');const n=$('#pnote');n.hidden=LIVE;if(DIRECT){n.innerHTML=`<b>Chưa kết nối được máy chủ tìm tin.</b> Lý do: ${esc(HEALTH_WHY)}. App đang chạy một mình file index.html nên chỉ đọc được Remotive (có API chính thức). Cách sửa trên Vercel:<ol><li>Trong repo GitHub phải có thư mục <b>api</b> chứa file <b>index.js</b>, nằm cùng cấp với <b>index.html</b>. Tạo bằng Add file, Create new file, gõ tên <b>api/index.js</b>, dán nội dung file, Commit.</li><li>Nếu các file nằm trong một thư mục con của repo: Vercel, Settings, Build and Deployment, Root Directory, chọn thư mục đó, Save.</li><li>Vercel, Deployments, Redeploy. Mở <a href="/api/health" target="_blank" rel="noopener">/api/health</a>, thấy "ok":true là xong, tải lại trang này.</li></ol>`;renderChips();return}n.textContent='Bạn đang mở bản xem trước trên Claude. Trang ở đây không được phép tải dữ liệu từ trang khác, nên chưa đọc tin trực tiếp được. Các nút “Mở kết quả thật” bên dưới vẫn mở danh sách tin đang đăng trên từng trang. Deploy lên Vercel hoặc Cloudflare (xem mục Bắt đầu) để tìm và đọc tin ngay trong app.';renderChips()}
 const IN_CLAUDE=()=>!!window.claude||/claude|anthropic/i.test(location.hostname);
 const apiUrl=(op,q)=>API==='q'?'/api?'+new URLSearchParams(Object.assign({op},q||{})):'/api/'+op+(q?'?'+new URLSearchParams(q):'');
 async function probe(u){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)return{err:u+' trả về lỗi '+r.status};if(!/json/.test(r.headers.get('content-type')||''))return{err:u+' trả về trang thường thay vì dữ liệu'};const j=await r.json();return j&&j.ok?{j}:{err:u+' trả lời không đúng'}}catch(e){return{err:'không kết nối được '+u}}}
-(async()=>{let a=await probe('/api/health');if(!a.j){const b=await probe('/api?op=health');if(b.j){a=b;API='q'}else HEALTH_WHY=a.err+'; '+b.err}if(a.j){LIVE=true;AIW=!!a.j.ai}DIRECT=!LIVE&&!IN_CLAUDE();modeUI()})();
+(async()=>{let a=await probe('/api/health');if(!a.j){const b=await probe('/api?op=health');if(b.j){a=b;API='q'}else HEALTH_WHY=a.err+'; '+b.err}if(a.j){LIVE=true;AIW=!!a.j.ai;HEALTH=a.j}DIRECT=!LIVE&&!IN_CLAUDE();modeUI();loadMon()})();
 /* Khi chỉ có file HTML (không có /api): đọc thẳng các trang việc remote có mở cho trình duyệt đọc */
 const stripH=h=>{try{return (new DOMParser().parseFromString(String(h||''),'text/html').body.textContent||'').replace(/\s+/g,' ').trim()}catch(e){return ''}};
 const getJ=async u=>{const r=await fetch(u,{headers:{accept:'application/json'}});if(!r.ok)throw new Error('Trang trả về lỗi '+r.status);return r.json()};
 const usd=(a,b,c,per)=>`${(+a).toLocaleString('en-US')}–${(+(b||a)).toLocaleString('en-US')} ${c||'USD'}/${per==='month'?'tháng':'năm'}`;
 const DIRECT_SRC={
- remotive:async p=>((await getJ('https://remotive.com/api/remote-jobs?'+new URLSearchParams({search:p.q,limit:'60'}))).jobs||[]).map(x=>({title:x.title,company:x.company_name,location:x.candidate_required_location||'Remote',salary:x.salary||'',posted:x.publication_date,type:String(x.job_type||'').replace(/_/g,' '),tags:(x.tags||[]).slice(0,8),remote:true,desc:stripH(x.description).slice(0,900),url:x.url})),
- remoteok:async p=>{const w=norm(p.q).split(/[^a-z0-9+#.]+/).filter(x=>x.length>1);const a=await getJ('https://remoteok.com/api'+(w[0]?'?tag='+enc(w[0]):''));return (Array.isArray(a)?a:[]).filter(x=>x&&x.position&&(!w.length||w.some(k=>norm(x.position+' '+x.company+' '+(x.tags||[]).join(' ')).includes(k)))).map(x=>({title:stripH(x.position),company:stripH(x.company),location:x.location||'Remote',salary:x.salary_min?usd(x.salary_min,x.salary_max,'USD'):'',sal:x.salary_min?{min:+x.salary_min,max:+(x.salary_max||x.salary_min),cur:'USD',per:'year'}:null,posted:x.date,tags:(x.tags||[]).slice(0,8),remote:true,desc:stripH(x.description).slice(0,900),url:x.url||x.apply_url}))},
- jobicy:async p=>((await getJ('https://jobicy.com/api/v2/remote-jobs?'+new URLSearchParams({count:'50',tag:p.q}))).jobs||[]).map(x=>({title:stripH(x.jobTitle),company:stripH(x.companyName),location:x.jobGeo||'Remote',level:x.jobLevel||'',type:(x.jobType||[]).join(', '),salary:x.annualSalaryMin?usd(x.annualSalaryMin,x.annualSalaryMax,x.salaryCurrency):'',sal:x.annualSalaryMin?{min:+x.annualSalaryMin,max:+(x.annualSalaryMax||x.annualSalaryMin),cur:x.salaryCurrency||'USD',per:'year'}:null,posted:x.pubDate,deadline:x.expiryDate,tags:(x.jobIndustry||[]).map(stripH).slice(0,6),remote:true,desc:stripH(x.jobExcerpt||'').slice(0,900),url:x.url})),
- himalayas:async p=>{const j=await getJ('https://himalayas.app/jobs/api/search?'+new URLSearchParams({q:p.q,page:String(+p.page+1)}));return (j.jobs||[]).map(x=>{const per=/month/i.test(x.salaryPeriod||'')?'month':'year';return {title:x.title,company:x.companyName,location:(x.locationRestrictions||[]).map(l=>typeof l==='string'?l:l&&l.name||'').filter(Boolean).join(', ')||'Toàn cầu',salary:x.minSalary?usd(x.minSalary,x.maxSalary,x.currency,per):'',sal:x.minSalary?{min:+x.minSalary,max:+(x.maxSalary||x.minSalary),cur:x.currency||'USD',per}:null,posted:x.pubDate,deadline:x.expiryDate,type:x.employmentType||'',level:(x.seniority||[]).join(', '),tags:(x.categories||[]).slice(0,6),remote:true,desc:stripH(x.excerpt||'').slice(0,900),url:x.applicationLink||x.guid}})}
+ remotive:async p=>((await getJ('https://remotive.com/api/remote-jobs?'+new URLSearchParams({search:p.q,limit:'60'}))).jobs||[]).map(x=>({extId:String(x.id),title:x.title,company:x.company_name,location:x.candidate_required_location||'Remote',salary:x.salary||'',posted:x.publication_date,type:String(x.job_type||'').replace(/_/g,' '),tags:(x.tags||[]).slice(0,8),remote:true,desc:stripH(x.description).slice(0,900),url:x.url}))
 };
+/* Dữ liệu chuẩn hoá từ máy chủ (source_id + external_id) → dạng dùng trong giao diện */
+const fromApi=n=>({id:n.source_id+':'+n.external_id,src:n.source_id,extId:n.external_id,title:n.title,company:n.company,location:n.location,salary:n.salary_text,sal:(n.salary_min!=null||n.salary_max!=null)?{min:n.salary_min,max:n.salary_max,cur:n.salary_currency,per:n.salary_period}:null,posted:n.posted_at,deadline:n.deadline_at,url:n.url,tags:n.tags||[],level:n.level,type:n.employment_type,remote:!!n.remote,desc:n.description});
 const normDate=v=>{const d=toDate(v);return d?d.toISOString():''};
 async function fetchSource(s,p){
- if(LIVE){const r=await fetch(apiUrl('search',Object.assign({src:s.id},p)));const j=await r.json().catch(()=>({error:'Phản hồi lỗi '+r.status}));if(j.error&&!(j.items||[]).length)throw new Error(j.error);return j.items||[]}
+ if(LIVE){const r=await fetch(apiUrl('search',Object.assign({src:s.id},p)));const j=await r.json().catch(()=>({status:'error',error_type:'api',message:'Phản hồi lỗi '+r.status}));
+  if(j.status==='error'||j.status==='not_allowed'||(j.error&&!j.items)){const e=new Error(j.message||j.error||'Lỗi');e.type=j.status==='not_allowed'?'not_allowed':(j.error_type||'api');e.http=j.http_status;throw e}
+  return (j.items||[]).map(fromApi)}
  const items=await Promise.race([DIRECT_SRC[s.id](p),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Trang phản hồi quá chậm')),15000))]);
- return items.filter(x=>x&&x.title&&okUrl(x.url)).map(x=>Object.assign(x,{src:s.id,id:s.id+':'+x.url,posted:normDate(x.posted),deadline:normDate(x.deadline)}));
+ return items.filter(x=>x&&x.title&&okUrl(x.url)).map(x=>Object.assign(x,{src:s.id,id:s.id+':'+(x.extId||x.url),posted:normDate(x.posted),deadline:normDate(x.deadline)}));
 }
 (async()=>{try{if(window.claude&&typeof window.claude.use==='function')SAMPLE=await window.claude.use('sample')}catch(e){SAMPLE=null}})();
 
@@ -454,10 +461,13 @@ function renderResults(){
  const f=filtered();$('#rcount').textContent=`${f.length} tin hợp bộ lọc, trong ${R.length} tin tìm được`;
  box.innerHTML=f.length?f.slice(0,300).map(x=>card(x,'r')).join(''):'<div class="empty">Có tin nhưng bộ lọc đang ẩn hết. Bỏ bớt điều kiện lương, hạn nộp hoặc kinh nghiệm.</div>';
 }
+const LAB={timeout:'quá thời gian',auth:'bị từ chối truy cập',rate_limit:'bị giới hạn lượt gọi',api:'lỗi API',parse:'không đọc được trang',not_allowed:'không được phép'};
+const LABST={ok:'Chạy tốt',empty:'Không có tin khớp',error:'Lỗi',not_allowed:'Không được phép'};
+const naOf=s=>{const m=HEALTH&&HEALTH.sources&&HEALTH.sources.find(x=>x.id===s.id);return m&&m.allowed===false?(m.reason||'Không được phép'):s.na?'Trang này không cho phép công cụ tự động đọc dữ liệu':''};
 function renderChips(){
- $('#chips').innerHTML=SOURCES.map(s=>{const st=RST[s.id],n=R.filter(r=>r.src===s.id).length;
-  const can=LIVE||(DIRECT&&DIRECT_SRC[s.id]);const cls=!can?'off':st?st.st:'',lab=!can?(DIRECT?'cần file api':'cần bản deploy'):!st?'chờ tìm':st.st==='load'?'đang tìm…':st.st==='err'?'lỗi, bấm tìm lại':st.st==='skip'?'không tìm lần này':n+' tin';
-  return `<span class="chip ${cls}" title="${esc(st&&st.e||'')}"><b>${esc(s.n)}</b> · ${esc(lab)}</span>`}).join('');
+ $('#chips').innerHTML=SOURCES.map(s=>{const st=RST[s.id],n=R.filter(r=>r.src===s.id).length,na=naOf(s);
+  const can=!na&&(LIVE||(DIRECT&&DIRECT_SRC[s.id]));const cls=na||!can?'off':st?(st.st==='na'?'off':st.st):'',lab=na?'không được phép, mở link':!can?(DIRECT?'cần file api':'cần bản deploy'):!st?'chờ tìm':st.st==='load'?'đang tìm…':st.st==='na'?'không được phép':st.st==='err'?(LAB[st.t]||'lỗi'):st.st==='skip'?'không tìm lần này':n+' tin';
+  return `<span class="chip ${cls}" title="${esc(na||st&&st.e||'')}"><b>${esc(s.n)}</b> · ${esc(lab)}</span>`}).join('');
 }
 function renderLinks(){
  const q=$('#s-q').value.trim()||(S.profile&&S.profile.role)||'việc làm',l=locOf($('#s-l').value);
@@ -465,8 +475,7 @@ function renderLinks(){
  $('#links').innerHTML=all.map(x=>okUrl(x.u)?`<a class="lk" href="${esc(x.u)}" target="_blank" rel="noopener"><b>${esc(x.n)}</b><small>${esc(x.d)}</small></a>`:'').join('');
  $('#clist').innerHTML=S.custom.map((c,i)=>`<li><span>${esc(c.n)} · <code>${esc(c.u)}</code></span><button class="sm ghost" data-i="${i}">Xoá</button></li>`).join('');
 }
-const dkey=it=>norm(it.title).replace(/[^a-z0-9]/g,'')+'|'+norm(it.company).replace(/[^a-z0-9]/g,'');
-function addResults(items,src){const seen=new Set(R.map(dkey));let n=0;for(const it of items){if(!it||!it.title||!okUrl(it.url))continue;it.src=it.src||src;it.id=it.id||src+':'+it.url;const k=dkey(it);if(seen.has(k))continue;seen.add(k);R.push(it);n++}return n}
+function addResults(items,src){const seen=new Set(R.map(x=>x.id));let n=0;for(const it of items){if(!it||!it.title||!okUrl(it.url))continue;it.src=it.src||src;it.id=it.id||src+':'+(it.extId||it.url);if(seen.has(it.id))continue;seen.add(it.id);R.push(it);n++}return n}
 async function runSearch(more){
  const q=$('#s-q').value.trim();if(!q){$('#s-q').focus();return}
  renderLinks();const l=locOf($('#s-l').value);
@@ -474,16 +483,17 @@ async function runSearch(more){
  if(!more){R=[];PAGE=0;RST={}}else PAGE++;
  const p={q,loc:l.k,exp:$('#s-e').value,type:$('#s-t').value,days:$('#s-d').value,page:String(PAGE)};LASTQ=p;S.last={q,loc:l.k,exp:p.exp};persist();
  const useRm=l.k==='remote'||$('#s-rm').checked;
- const list=SOURCES.filter(s=>(s.g==='vn'||useRm||!LIVE)&&(!more||s.pg)&&(LIVE||DIRECT_SRC[s.id]));
- SOURCES.forEach(s=>{if(!list.includes(s)&&!more)RST[s.id]={st:'skip'}});
+ const list=SOURCES.filter(s=>(s.g==='vn'||useRm||!LIVE)&&(!more||s.pg)&&(LIVE||DIRECT_SRC[s.id])&&!naOf(s));
+ SOURCES.forEach(s=>{if(!list.includes(s)&&!more)RST[s.id]=naOf(s)?{st:'na',t:'not_allowed',e:naOf(s)}:{st:'skip'}});
  $('#rcount').textContent='Đang tìm trên '+list.length+' trang…';$('#more').hidden=true;
  list.forEach(s=>RST[s.id]={st:'load'});renderChips();if(!more)$('#results').innerHTML='<div class="empty">Đang tìm trên các trang, tin sẽ hiện dần…</div>';
  await Promise.all(list.map(async s=>{
   try{const items=await fetchSource(s,p);if(LASTQ!==p)return;addResults(items,s.id);RST[s.id]={st:'ok'}}
-  catch(e){if(LASTQ===p)RST[s.id]={st:'err',e:String(e&&e.message||e).slice(0,120)}}
+  catch(e){if(LASTQ===p)RST[s.id]={st:e&&e.type==='not_allowed'?'na':'err',t:e&&e.type||'api',e:String(e&&e.message||e).slice(0,200)}}
   if(LASTQ===p){renderChips();renderResults()}
  }));
  if(LASTQ===p){renderResults();$('#more').hidden=!R.length;if(!R.length)toast('Chưa tìm thấy tin. Thử từ khoá khác hoặc mở từng trang bên dưới.')}
+ if(LIVE)loadMon();
 }
 function onJobClick(e){
  const b=e.target.closest('button[data-act]');if(!b)return;const id=b.closest('.job').dataset.id;const it=R.find(x=>x.id===id)||findSaved(id);if(!it)return;const a=b.dataset.act;
@@ -491,6 +501,29 @@ function onJobClick(e){
  else if(a==='judge'){CUR=saveItem(it).id;location.hash='lam-don'}
  else if(a==='cv'){CUR=id;location.hash='cv-thu'}
  else if(a==='del'){S.saved=S.saved.filter(x=>x.id!==id);persist();renderSaved();renderStatus()}
+}
+
+/* ---------- trạng thái nguồn (Monitor) và kho D1 ---------- */
+const dmyhm=v=>{const d=toDate(v);return d?d.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):''};
+async function loadMon(){if(!LIVE){renderMon();return}try{const r=await fetch(apiUrl('status'),{cache:'no-store'});MONDATA=await r.json()}catch(e){MONDATA={error:String(e&&e.message||e)}}renderMon()}
+function renderMon(){
+ const d=MONDATA||{},st=Object.fromEntries((d.status||[]).map(x=>[x.source_id,x]));
+ $('#mon-sum').textContent=!LIVE?'· cần máy chủ /api':d.error?'· không đọc được trạng thái':d.d1?`· D1 đã nối${d.jobs_total!=null?', '+d.jobs_total+' tin đã lưu':''}`:'· chưa nối D1, trạng thái chỉ giữ tạm';
+ $('#kho-btn').disabled=!(LIVE&&d.d1);
+ $('#mon-table tbody').innerHTML=SOURCES.map(s=>{const x=st[s.id],ses=RST[s.id],na=naOf(s);
+  const k=na?'na':x?(x.status==='ok'||x.status==='empty'?'ok':x.status==='not_allowed'?'na':'err'):ses?(ses.st==='ok'?'ok':ses.st==='err'?'err':ses.st==='na'?'na':''):'';
+  const stt=na?'Không được phép':x?(LABST[x.status]||x.status):ses&&ses.st==='err'?'Lỗi':ses&&ses.st==='ok'?'Chạy tốt':'Chưa chạy';
+  const er=na?na:x&&x.message?`${LAB[x.error_type]||x.error_type||''}: ${x.message}`:ses&&ses.e?`${LAB[ses.t]||''}: ${ses.e}`:'';
+  const rate=x&&x.runs?Math.round((x.ok_runs||0)/x.runs*100)+'% của '+x.runs+' lần':'';
+  return `<tr><td><b>${esc(s.n)}</b></td><td class="s-${k}">${esc(stt)}</td><td>${esc(er)}</td><td>${esc(x?dmyhm(x.last_run_at):'')}</td><td>${esc(x&&x.last_count!=null?x.last_count:'')}</td><td>${esc(rate)}</td></tr>`}).join('');
+ const ev=(d.events||[]).slice(0,10);
+ $('#mon-events').innerHTML=(d.d1_error?`<p class="s-err">D1: ${esc(d.d1_error.message)}</p>`:'')+(ev.length?`<b>Lỗi gần đây</b><ul>${ev.map(e=>`<li>${esc(dmyhm(e.at))} · ${esc(SRCN[e.source_id]||e.source_id)} · ${esc(LAB[e.error_type]||e.status)}${e.http_status?' ('+esc(e.http_status)+')':''}: ${esc(e.message||'')}${e.query?' · “'+esc(e.query)+'”':''}</li>`).join('')}</ul>`:'');
+}
+async function searchKho(btn){
+ const q=$('#s-q').value.trim();
+ await busy(btn,async()=>{const r=await fetch(apiUrl('jobs',{q,limit:'200',days:'60'}));const j=await r.json();if(!j.d1){$('#kho-msg').textContent='Chưa nối D1.';return}
+  const items=(j.items||[]).map(fromApi);R=[];RST={};PAGE=0;LASTQ={q,kho:1};addResults(items);renderChips();renderResults();$('#more').hidden=true;
+  $('#kho-msg').textContent=`${items.length} tin trong kho khớp “${q||'tất cả'}”, kho đang có ${j.total} tin.`});
 }
 
 /* ---------- quét tin ---------- */
@@ -572,6 +605,7 @@ defaults();
 $('#qform').addEventListener('submit',e=>{e.preventDefault();$('#s-q').value=$('#qq').value.trim();$('#s-l').value=$('#ql').value;location.hash='search';runSearch(false)});
 $('#sform').addEventListener('submit',e=>{e.preventDefault();runSearch(false)});
 $('#more').addEventListener('click',()=>runSearch(true));
+$('#mon-refresh').addEventListener('click',loadMon);$('#kho-btn').addEventListener('click',e=>searchKho(e.currentTarget));$('#mon').addEventListener('toggle',()=>{if($('#mon').open)loadMon()});
 ['#s-e','#s-s','#s-t','#s-d','#s-dl','#s-ns','#rsort','#s-l'].forEach(s=>$(s).addEventListener('change',()=>{renderResults();renderLinks()}));
 $('#rfilter').addEventListener('input',renderResults);$('#s-q').addEventListener('change',renderLinks);
 $('#results').addEventListener('click',onJobClick);$('#saved').addEventListener('click',onJobClick);
