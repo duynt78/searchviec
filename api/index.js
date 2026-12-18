@@ -12,7 +12,15 @@ const UA = 'Mozilla/5.0 (compatible; SearchViecBot/1.1; +https://github.com/duyn
 const TIMEOUT_MS = 12000;
 const REGION = () => (typeof process !== 'undefined' && process.env && process.env.VERCEL_REGION) || '';
 // Ghi mỗi lượt đọc nguồn vào nhật ký của nền tảng (Vercel Logs / Cloudflare Logs), tách riêng khỏi D1.
-function logRun(rec, q) { try { const line = JSON.stringify({ evt: 'source_run', ...rec, region: REGION(), q: String(q || '').slice(0, 60), items: undefined }); (rec.status === 'error' ? console.error : console.log)(line); } catch {} }
+// Nơi máy chủ đang chạy: Cloudflare (mã trung tâm dữ liệu, ví dụ SGN = TP.HCM, HAN = Hà Nội), Vercel (vùng) hoặc máy tính của bạn.
+let SERVER = '';
+function serverOf(req, env) {
+  const cf = req && req.cf; if (cf && cf.colo) return 'cloudflare:' + cf.colo;
+  const r = REGION(); if (r) return 'vercel:' + r;
+  const s = (env && env.SEARCHVIEC_SERVER) || (typeof process !== 'undefined' && process.env && process.env.SEARCHVIEC_SERVER);
+  return s ? 'local:' + s : 'khac';
+}
+function logRun(rec, q) { try { const line = JSON.stringify({ evt: 'source_run', ...rec, q: String(q || '').slice(0, 60), items: undefined }); (rec.status === 'error' ? console.error : console.log)(line); } catch {} }
 
 const json = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*', 'cache-control': 'no-store', ...h } });
 
@@ -23,6 +31,7 @@ async function handleApi(req, env, ctx) {
   if (req.method === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST', 'access-control-allow-headers': 'content-type' } });
   const op = (u.pathname.match(/^\/api\/([a-z]+)/) || [])[1] || u.searchParams.get('op') || '';
   env = env || {};
+  SERVER = serverOf(req, env);
   ctx = ctx && ctx.waitUntil ? ctx : null;
   try {
     if (op === 'health') return await health(env);
@@ -107,19 +116,24 @@ function robotsAllows(rules, path) {
 async function assertAllowed(url) {
   const u = new URL(url);
   let ent = ROBOTS.get(u.origin);
-  if (!ent || Date.now() - ent.at > 6 * 3600e3) {
-    let rules = [], blockAll = false, note = '';
+  if (!ent || Date.now() - ent.at > (ent.blockAll ? 5 * 60e3 : 6 * 3600e3)) {
+    let rules = [], blockAll = false, blockType = '', note = '', http = null;
     try {
       const r = await fetchT(u.origin + '/robots.txt', { headers: { accept: 'text/plain,*/*' } }, 6000);
       const ct = r.headers.get('content-type') || '';
       if (r.ok && !/html/i.test(ct)) rules = parseRobots(await r.text()).rules;
-      else if (r.status >= 500) { blockAll = true; note = 'robots.txt lỗi ' + r.status; }
-      else note = r.ok ? 'robots.txt không phải văn bản' : 'không có robots.txt (' + r.status + ')'; // 4xx: được đọc, theo chuẩn RFC 9309
-    } catch (e) { blockAll = true; note = 'không đọc được robots.txt'; }
-    ent = { at: Date.now(), rules, blockAll, note };
+      else if (r.status >= 500) {
+        // Theo chuẩn robots (RFC 9309): robots.txt lỗi 5xx thì tạm dừng đọc trang đó.
+        const body = await r.text().catch(() => '');
+        const challenge = /just a moment|cf-chl|attention required|captcha|challenge|access denied/i.test(body);
+        blockAll = true; http = r.status; blockType = challenge ? 'auth' : 'api';
+        note = challenge ? `trang đang chặn máy chủ này (robots.txt trả ${r.status})` : `robots.txt lỗi ${r.status}`;
+      } else note = r.ok ? 'robots.txt không phải văn bản' : 'không có robots.txt (' + r.status + ')'; // 4xx: được đọc, theo RFC 9309
+    } catch (e) { blockAll = true; blockType = e.type === 'timeout' ? 'timeout' : 'api'; note = 'không đọc được robots.txt'; }
+    ent = { at: Date.now(), rules, blockAll, blockType, note, http };
     ROBOTS.set(u.origin, ent);
   }
-  if (ent.blockAll) throw new SrcError('not_allowed', `Tạm dừng vì ${ent.note} (${u.host})`);
+  if (ent.blockAll) throw new SrcError(ent.blockType || 'api', `Tạm dừng vì ${ent.note} (${u.host})`, ent.http);
   const v = robotsAllows(ent.rules, u.pathname + u.search);
   if (!v.allow) throw new SrcError('not_allowed', `robots.txt của ${u.host} không cho đọc ${v.path}`);
 }
@@ -252,7 +266,8 @@ function parseCards(html, cfg) {
 }
 async function htmlSource(url, cfg) {
   const r = await getOk(url, { headers: { accept: 'text/html,application/xhtml+xml' } });
-  const html = (await r.text()).slice(0, 2_500_000);
+  let html = (await r.text()).slice(0, 2_500_000);
+  if (cfg.marker) { const a = html.indexOf(cfg.marker), b = html.lastIndexOf(cfg.marker); if (a >= 0) html = html.slice(Math.max(0, a - 3000), b + 8000); }
   const items = parseCards(html, cfg);
   if (!items.length && !/(khong tim thay|khong co ket qua|0 viec lam|chua co viec|no jobs? found|khong co tin)/.test(norm(txt(html).slice(0, 200000)))) {
     throw new SrcError('parse', 'Không nhận ra danh sách tin trên trang (có thể trang đã đổi giao diện)');
@@ -285,7 +300,7 @@ const SOURCES = {
   topcv: {
     name: 'TopCV', kind: 'public', site: 'https://www.topcv.vn', pg: true, ttl: 10,
     run: (p) => htmlSource(`https://www.topcv.vn/tim-viec-lam-${slug(p.q)}${p.page ? '?page=' + (p.page + 1) : ''}`, {
-      base: 'https://www.topcv.vn/',
+      base: 'https://www.topcv.vn/', marker: '/viec-lam/',
       jobRe: /^https:\/\/www\.topcv\.vn\/(?:viec-lam\/[^/?#]+\/(\d+)\.html|brand\/[^/?#]+\/tuyen-dung\/[^?#]*?-j(\d+)\.html)/,
       companyRe: /^https:\/\/www\.topcv\.vn\/(?:cong-ty\/[^/?#]+\/\d+\.html|brand\/)/,
       cleanUrl: (u) => u.replace(/[?#].*$/, ''),
@@ -294,7 +309,7 @@ const SOURCES = {
   careerviet: {
     name: 'CareerViet', kind: 'public', site: 'https://careerviet.vn', pg: true, ttl: 10,
     run: (p) => htmlSource(`https://careerviet.vn/viec-lam/${slug(p.q)}-k${p.page ? '-trang-' + (p.page + 1) : ''}-vi.html`, {
-      base: 'https://careerviet.vn/',
+      base: 'https://careerviet.vn/', marker: '/tim-viec-lam/',
       jobRe: /^https:\/\/careerviet\.vn\/(?:vi|en)\/tim-viec-lam\/[^?#]+\.([0-9A-F]{8})\.html/i,
       companyRe: /^https:\/\/careerviet\.vn\/(?:vi|en)\/nha-tuyen-dung\/[^?#]+\.[0-9A-F]{8}\.html/i,
     }),
@@ -302,7 +317,7 @@ const SOURCES = {
   careerlink: {
     name: 'CareerLink', kind: 'public', site: 'https://www.careerlink.vn', pg: true, ttl: 10,
     run: (p) => htmlSource(`https://www.careerlink.vn/vieclam/list?keyword=${encodeURIComponent(p.q)}&keyword_use=A${p.page ? '&page=' + (p.page + 1) : ''}`, {
-      base: 'https://www.careerlink.vn/',
+      base: 'https://www.careerlink.vn/', marker: '/tim-viec-lam/',
       jobRe: /^https:\/\/www\.careerlink\.vn\/(?:en\/)?tim-viec-lam\/[^/?#]+\/(\d+)/,
       companyRe: /^https:\/\/www\.careerlink\.vn\/(?:en\/)?viec-lam-cua\/[^/?#]+\/\d+/,
       cleanUrl: (u) => u.replace(/[?#].*$/, ''),
@@ -311,7 +326,7 @@ const SOURCES = {
   jobsgo: {
     name: 'JobsGO', kind: 'public', site: 'https://jobsgo.vn', pg: true, ttl: 10,
     run: (p) => htmlSource(`https://jobsgo.vn/viec-lam-${slug(p.q)}.html${p.page ? '?page=' + (p.page + 1) : ''}`, {
-      base: 'https://jobsgo.vn/',
+      base: 'https://jobsgo.vn/', marker: '/viec-lam/',
       jobRe: /^https:\/\/jobsgo\.vn\/viec-lam\/[^?#]+?-(\d{6,})\.html/,
       companyRe: /^https:\/\/jobsgo\.vn\/tuyen-dung\/[^?#]+?-\d+\.html/,
       cleanUrl: (u) => u.replace(/[?#].*$/, ''),
@@ -376,7 +391,13 @@ function d1(env) {
   }
   return null;
 }
-async function ensureSchema(db) { if (SCHEMA_OK) return; for (const s of SCHEMA) await db.q(s); SCHEMA_OK = true; }
+const MIGRATE = ['ALTER TABLE source_status ADD COLUMN server TEXT', 'ALTER TABLE source_events ADD COLUMN server TEXT'];
+async function ensureSchema(db) {
+  if (SCHEMA_OK) return;
+  for (const s of SCHEMA) await db.q(s);
+  for (const m of MIGRATE) { try { await db.q(m); } catch { /* cột đã có */ } }
+  SCHEMA_OK = true;
+}
 const lit = (v) => (v === null || v === undefined ? 'NULL' : typeof v === 'number' ? (Number.isFinite(v) ? String(v) : 'NULL') : typeof v === 'boolean' ? (v ? '1' : '0') : "'" + String(v).replace(/\u0000/g, '').replace(/'/g, "''") + "'");
 const JOB_COLS = ['source_id', 'external_id', 'title', 'company', 'location', 'salary_text', 'salary_min', 'salary_max', 'salary_currency', 'salary_period', 'posted_at', 'deadline_at', 'url', 'tags', 'level', 'employment_type', 'remote', 'description', 'first_seen_at', 'last_seen_at'];
 async function saveJobs(db, items) {
@@ -395,12 +416,12 @@ async function monitor(db, rec, query) {
   MON.set(rec.source_id, { ...prev, ...rec, runs: prev.runs + 1, ok_runs: prev.ok_runs + (isErr ? 0 : 1), error_runs: prev.error_runs + (isErr ? 1 : 0), last_run_at: rec.at, last_ok_at: isErr ? prev.last_ok_at : rec.at, last_error_at: isErr ? rec.at : prev.last_error_at });
   if (!db) return;
   await ensureSchema(db);
-  await db.q(`INSERT INTO source_status (source_id,status,error_type,http_status,message,last_run_at,last_ok_at,last_error_at,last_count,ms,runs,ok_runs,error_runs) VALUES (?,?,?,?,?,?,?,?,?,?,1,?,?)
+  await db.q(`INSERT INTO source_status (source_id,status,error_type,http_status,message,last_run_at,last_ok_at,last_error_at,last_count,ms,server,runs,ok_runs,error_runs) VALUES (?,?,?,?,?,?,?,?,?,?,?,1,?,?)
     ON CONFLICT(source_id) DO UPDATE SET status=excluded.status, error_type=excluded.error_type, http_status=excluded.http_status, message=excluded.message, last_run_at=excluded.last_run_at,
-    last_ok_at=COALESCE(excluded.last_ok_at, source_status.last_ok_at), last_error_at=COALESCE(excluded.last_error_at, source_status.last_error_at), last_count=excluded.last_count, ms=excluded.ms,
+    last_ok_at=COALESCE(excluded.last_ok_at, source_status.last_ok_at), last_error_at=COALESCE(excluded.last_error_at, source_status.last_error_at), last_count=excluded.last_count, ms=excluded.ms, server=excluded.server,
     runs=source_status.runs+1, ok_runs=source_status.ok_runs+excluded.ok_runs, error_runs=source_status.error_runs+excluded.error_runs`,
-  [rec.source_id, rec.status, rec.error_type, rec.http_status, rec.message, rec.at, isErr ? null : rec.at, isErr ? rec.at : null, rec.count, rec.ms, isErr ? 0 : 1, isErr ? 1 : 0]);
-  if (isErr || rec.status === 'empty') await db.q('INSERT INTO source_events (source_id,at,status,error_type,http_status,message,ms,count,query) VALUES (?,?,?,?,?,?,?,?,?)', [rec.source_id, rec.at, rec.status, rec.error_type, rec.http_status, rec.message, rec.ms, rec.count, String(query || '').slice(0, 120)]);
+  [rec.source_id, rec.status, rec.error_type, rec.http_status, rec.message, rec.at, isErr ? null : rec.at, isErr ? rec.at : null, rec.count, rec.ms, rec.server || null, isErr ? 0 : 1, isErr ? 1 : 0]);
+  if (isErr || rec.status === 'empty') await db.q('INSERT INTO source_events (source_id,at,status,error_type,http_status,message,ms,count,query,server) VALUES (?,?,?,?,?,?,?,?,?,?)', [rec.source_id, rec.at, rec.status, rec.error_type, rec.http_status, rec.message, rec.ms, rec.count, String(query || '').slice(0, 120), rec.server || null]);
   if (Math.random() < 0.02) await db.q("DELETE FROM source_events WHERE at < ?", [new Date(Date.now() - 30 * 864e5).toISOString()]);
 }
 // Chạy việc ghi D1 sau khi đã trả kết quả (nếu nền tảng hỗ trợ), lỗi D1 được ghi vào trạng thái riêng.
@@ -425,7 +446,7 @@ async function search(u, env, ctx) {
   const db = d1(env);
   const at = new Date().toISOString();
   if (S.allowed === false) {
-    const rec = { source_id: src, status: 'not_allowed', error_type: 'not_allowed', http_status: null, message: S.reason, ms: 0, count: 0, at };
+    const rec = { source_id: src, status: 'not_allowed', error_type: 'not_allowed', http_status: null, message: S.reason, ms: 0, count: 0, at, server: SERVER };
     const bg = background(ctx, () => monitor(db, rec, p.q)); if (bg) await bg;
     return json({ ...rec, fetched_at: at, items: [] });
   }
@@ -438,7 +459,7 @@ async function search(u, env, ctx) {
     const raw = await Promise.race([S.run(p), new Promise((_, rej) => setTimeout(() => rej(new SrcError('timeout', 'Nguồn chạy quá 20 giây')), 20000))]);
     items = dedupe((raw || []).map((x) => normalize(src, x, at)));
   } catch (e) { err = e instanceof SrcError ? e : new SrcError('api', String((e && e.message) || e)); }
-  const rec = { source_id: src, status: err ? (err.type === 'not_allowed' ? 'not_allowed' : 'error') : items.length ? 'ok' : 'empty', error_type: err ? err.type : null, http_status: err ? err.http : null, message: err ? err.message : '', ms: Date.now() - t0, count: items.length, at, region: REGION() };
+  const rec = { source_id: src, status: err ? (err.type === 'not_allowed' ? 'not_allowed' : 'error') : items.length ? 'ok' : 'empty', error_type: err ? err.type : null, http_status: err ? err.http : null, message: err ? err.message : '', ms: Date.now() - t0, count: items.length, at, server: SERVER };
   logRun(rec, p.q);
   const body = { ...rec, fetched_at: at, d1: db ? db.kind : null, items };
   if (!err) { CACHE.set(key, { t: Date.now(), body }); if (CACHE.size > 200) CACHE.delete(CACHE.keys().next().value); }
@@ -463,7 +484,7 @@ async function storedJobs(u, env) {
 }
 async function status(env) {
   const db = d1(env);
-  const out = { d1: db ? db.kind : null, d1_error: D1_LAST_ERROR, sources: sourceList(), status: [], events: [], jobs_total: null };
+  const out = { server: SERVER, d1: db ? db.kind : null, d1_error: D1_LAST_ERROR, sources: sourceList(), status: [], events: [], jobs_total: null };
   if (db) {
     try {
       await ensureSchema(db);
@@ -479,7 +500,7 @@ async function health(env) {
   const db = d1(env);
   let d1ok = null, d1err = null;
   if (db) { try { await ensureSchema(db); d1ok = true; } catch (e) { d1ok = false; d1err = String(e.message || e); } }
-  return json({ ok: true, version: '1.2', region: REGION(), ai: !!(env.AI || (env.LLM_API_KEY && env.LLM_BASE_URL)), d1: db ? db.kind : null, d1_ok: d1ok, d1_error: d1err, sources: sourceList() });
+  return json({ ok: true, version: '1.3', server: SERVER, region: REGION(), ai: !!(env.AI || (env.LLM_API_KEY && env.LLM_BASE_URL)), d1: db ? db.kind : null, d1_ok: d1ok, d1_error: d1err, sources: sourceList() });
 }
 
 /* ======================= đọc một tin từ link ======================= */
