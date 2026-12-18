@@ -1,14 +1,18 @@
 // Search Việc — hàm API chạy trên Vercel (Edge Function). Giao diện là file /index.html.
 // /api/health   kiểm tra
-// /api/search   ?src=vnw|topcv|careerviet|careerlink|jobsgo|vieclam24h|topdev|linkedin|remotive&q=&loc=&exp=&type=&days=&page=
+// /api/search   ?src=vnw|topcv|careerviet|careerlink|jobsgo|vieclam24h|topdev|linkedin&q=&loc=&exp=&type=&days=&page=
 // /api/scan     ?url=   đọc một tin từ link
 // /api/jobs     ?q=   tin đã lưu trong D1     /api/status   trạng thái từng nguồn
 // /api/ai       POST {prompt, json}   cần biến môi trường LLM_BASE_URL, LLM_API_KEY, LLM_MODEL
 // D1 (tuỳ chọn): CF_ACCOUNT_ID, CF_API_TOKEN (quyền D1 Edit), D1_DATABASE_ID
-export const config = { runtime: 'edge' };
+// Cố định vùng chạy ở Washington (iad1): đã thử thật, VietnamWorks/CareerViet/CareerLink trả dữ liệu cho bot xưng tên từ vùng này.
+export const config = { runtime: 'edge', regions: ['iad1'] };
 const BOT = 'SearchViecBot';
 const UA = 'Mozilla/5.0 (compatible; SearchViecBot/1.1; +https://github.com/duynt78/searchviec)';
 const TIMEOUT_MS = 12000;
+const REGION = () => (typeof process !== 'undefined' && process.env && process.env.VERCEL_REGION) || '';
+// Ghi mỗi lượt đọc nguồn vào nhật ký của nền tảng (Vercel Logs / Cloudflare Logs), tách riêng khỏi D1.
+function logRun(rec, q) { try { const line = JSON.stringify({ evt: 'source_run', ...rec, region: REGION(), q: String(q || '').slice(0, 60), items: undefined }); (rec.status === 'error' ? console.error : console.log)(line); } catch {} }
 
 const json = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*', 'cache-control': 'no-store', ...h } });
 
@@ -341,18 +345,6 @@ const SOURCES = {
     name: 'LinkedIn', kind: 'public', site: 'https://www.linkedin.com',
     allowed: false, reason: 'LinkedIn cấm công cụ tự động truy cập nếu chưa được LinkedIn cho phép bằng văn bản (ghi trong robots.txt và điều khoản). App chỉ mở link sang LinkedIn.',
   },
-  remotive: {
-    name: 'Remotive', kind: 'api', site: 'https://remotive.com', ttl: 60,
-    async run(p) {
-      const j = await getJson('https://remotive.com/api/remote-jobs?' + new URLSearchParams({ search: p.q, limit: '60' }), {}, { robots: false });
-      if (!Array.isArray(j.jobs)) throw new SrcError('api', 'API trả về dữ liệu không đúng dạng');
-      return j.jobs.map((x) => ({
-        external_id: x.id, title: x.title, company: x.company_name, location: x.candidate_required_location || 'Remote',
-        salary_text: x.salary || '', posted_at: x.publication_date, employment_type: String(x.job_type || '').replace(/_/g, ' '),
-        tags: x.tags, remote: true, description: strip(x.description), url: x.url,
-      }));
-    },
-  },
 };
 const sourceList = () => Object.entries(SOURCES).map(([id, s]) => ({ id, name: s.name, kind: s.kind, allowed: s.allowed !== false, reason: s.reason || '', paged: !!s.pg }));
 
@@ -446,7 +438,8 @@ async function search(u, env, ctx) {
     const raw = await Promise.race([S.run(p), new Promise((_, rej) => setTimeout(() => rej(new SrcError('timeout', 'Nguồn chạy quá 20 giây')), 20000))]);
     items = dedupe((raw || []).map((x) => normalize(src, x, at)));
   } catch (e) { err = e instanceof SrcError ? e : new SrcError('api', String((e && e.message) || e)); }
-  const rec = { source_id: src, status: err ? (err.type === 'not_allowed' ? 'not_allowed' : 'error') : items.length ? 'ok' : 'empty', error_type: err ? err.type : null, http_status: err ? err.http : null, message: err ? err.message : '', ms: Date.now() - t0, count: items.length, at };
+  const rec = { source_id: src, status: err ? (err.type === 'not_allowed' ? 'not_allowed' : 'error') : items.length ? 'ok' : 'empty', error_type: err ? err.type : null, http_status: err ? err.http : null, message: err ? err.message : '', ms: Date.now() - t0, count: items.length, at, region: REGION() };
+  logRun(rec, p.q);
   const body = { ...rec, fetched_at: at, d1: db ? db.kind : null, items };
   if (!err) { CACHE.set(key, { t: Date.now(), body }); if (CACHE.size > 200) CACHE.delete(CACHE.keys().next().value); }
   const bg = background(ctx, async () => { await monitor(db, rec, p.q); if (db && items.length) await saveJobs(db, items); });
@@ -486,7 +479,7 @@ async function health(env) {
   const db = d1(env);
   let d1ok = null, d1err = null;
   if (db) { try { await ensureSchema(db); d1ok = true; } catch (e) { d1ok = false; d1err = String(e.message || e); } }
-  return json({ ok: true, version: '1.1', ai: !!(env.AI || (env.LLM_API_KEY && env.LLM_BASE_URL)), d1: db ? db.kind : null, d1_ok: d1ok, d1_error: d1err, sources: sourceList() });
+  return json({ ok: true, version: '1.2', region: REGION(), ai: !!(env.AI || (env.LLM_API_KEY && env.LLM_BASE_URL)), d1: db ? db.kind : null, d1_ok: d1ok, d1_error: d1err, sources: sourceList() });
 }
 
 /* ======================= đọc một tin từ link ======================= */
