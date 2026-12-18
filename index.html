@@ -82,7 +82,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   <div>
    <p class="kick">Dành cho người đang tìm việc</p>
    <h1>Đọc tin, viết đơn, luyện phỏng vấn trên mọi trang việc làm</h1>
-   <p class="lede">Gõ vị trí bạn muốn, Search Việc tìm cùng lúc các tin đang đăng thật trên VietnamWorks, TopCV, CareerViet, CareerLink, JobsGO, TopDev và Remotive, chấm độ hợp với hồ sơ của bạn rồi giúp viết CV, thư xin việc.</p>
+   <p class="lede">Gõ vị trí bạn muốn, Search Việc tìm cùng lúc các tin đang đăng thật trên VietnamWorks, TopCV, CareerViet, CareerLink, JobsGO và TopDev, chấm độ hợp với hồ sơ của bạn rồi giúp viết CV, thư xin việc.</p>
    <form id="qform" class="qform">
     <input id="qq" placeholder="Vị trí hoặc kỹ năng, ví dụ: frontend, kế toán" aria-label="Vị trí hoặc kỹ năng" required>
     <select id="ql" aria-label="Nơi làm"></select>
@@ -140,8 +140,8 @@ fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px;
 .checks{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px}.checks label{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;min-height:40px}.checks input{width:20px;min-height:20px;accent-color:var(--acc)}
 .sform .go{grid-column:1/-1;min-height:52px;font-size:17px}
 .note{margin:16px 0;padding:14px 16px;border-radius:12px;background:var(--warnbg);color:var(--ink);border:1px solid var(--line)}.note ol{margin:8px 0 0;padding-left:20px}.note li{margin:4px 0}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}.chip{font-size:14px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
-.mon{margin:4px 0 6px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.mon table{margin-top:10px;font-size:14px}.mon td{word-break:break-word}.s-ok{color:var(--ok);font-weight:600}.s-err{color:var(--bad);font-weight:600}.s-na{color:var(--mute);font-weight:600}.mon-ev{font-size:13px;color:var(--mute);margin-top:10px}.mon td::before{color:var(--mute);font-weight:400}#mon-sum{display:block;font-weight:500}.mon-ev li{margin:3px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}.chip{font-size:14px;font-weight:400;min-height:40px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap;cursor:pointer}.chip b{font-weight:600}
+.mon{margin:4px 0 6px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.mon table{margin-top:10px;font-size:14px}.mon td{word-break:break-word}.s-ok{color:var(--ok);font-weight:600}.s-err{color:var(--bad);font-weight:600}.s-na{color:var(--mute);font-weight:600}.mon-ev{font-size:13px;color:var(--mute);margin-top:10px}.mon td::before{color:var(--mute);font-weight:400}#mon-sum{flex-basis:100%;font-weight:500}.mon summary{flex-wrap:wrap}.mon-ev li{margin:3px 0}
 .chip.ok{background:var(--okbg);border-color:transparent}.chip.err{background:var(--accbg);color:var(--bad);border-color:transparent}.chip.load{animation:pulse 1s ease-in-out infinite alternate}.chip.off{opacity:.65}
 @keyframes pulse{to{opacity:.45}}
 .rbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}.rbar b{flex:1 1 220px;font-size:17px}.rbar input{flex:1 1 200px;width:auto}.rbar select{width:auto;flex:0 1 180px}
@@ -170,7 +170,7 @@ fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px;
   <label>Lương tối thiểu<select id="s-s"><option value="0">Không lọc</option><option value="8">Từ 8 triệu</option><option value="12">Từ 12 triệu</option><option value="15">Từ 15 triệu</option><option value="20">Từ 20 triệu</option><option value="30">Từ 30 triệu</option><option value="50">Từ 50 triệu</option></select></label>
   <label>Hình thức<select id="s-t"><option value="">Mọi hình thức</option><option value="full">Toàn thời gian</option><option value="part">Bán thời gian</option><option value="remote">Remote</option></select></label>
   <label>Đăng trong<select id="s-d"><option value="0">Mọi lúc</option><option value="1">24 giờ</option><option value="7">7 ngày</option><option value="30" selected>30 ngày</option></select></label>
-  <div class="checks"><label><input type="checkbox" id="s-rm" checked> Thêm việc remote quốc tế</label><label><input type="checkbox" id="s-dl"> Chỉ tin ghi rõ hạn nộp còn mở</label><label><input type="checkbox" id="s-ns"> Ẩn tin không ghi lương</label></div>
+  <div class="checks"><label><input type="checkbox" id="s-dl"> Chỉ tin ghi rõ hạn nộp còn mở</label><label><input type="checkbox" id="s-ns"> Ẩn tin không ghi lương</label></div>
   <button class="pri go">Tìm trên tất cả các trang</button>
  </form>
  <div id="pnote" class="note" hidden>Bạn đang mở bản xem trước trên Claude. Trang ở đây không được phép tải dữ liệu từ trang khác, nên chưa đọc tin trực tiếp được. Các nút “Mở kết quả thật” bên dưới vẫn mở danh sách tin đang đăng trên từng trang. Đưa file worker.js lên Cloudflare (xem mục Bắt đầu) để tìm và đọc tin ngay trong app.</div>
@@ -278,7 +278,7 @@ td input,td select{min-height:40px;font-size:15px}td small{color:var(--mute)}.la
 
 <style>
 .foot{background:var(--deep);color:var(--bg);font-size:14px}.foot a{color:inherit;margin-right:14px;display:inline-block;min-height:32px}.foot p{opacity:.85;max-width:80ch}
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;max-width:calc(100vw - 32px);transition:transform .25s;z-index:50}.toast.show{transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;width:max-content;max-width:calc(100vw - 32px);transition:transform .25s;z-index:50}.toast.show{transform:translate(-50%,0)}
 </style>
 <footer class="foot band"><div class="wrap">
  <p>Dữ liệu nằm trên thiết bị của bạn. AI chỉ chạy khi bạn bấm. Mọi tin tuyển dụng đều lấy từ trang gốc lúc bạn tìm, bấm tiêu đề để đọc và nộp trên trang đó.</p>
@@ -307,7 +307,7 @@ const LOCS=[
 ];
 const locOf=k=>LOCS.find(l=>l.k===k)||LOCS[0];
 const EXPS=[['all','Mọi mức'],['intern','Thực tập'],['fresher','Mới tốt nghiệp, dưới 1 năm'],['1-2','1 đến 2 năm'],['3-5','3 đến 5 năm'],['5+','Trên 5 năm']];
-const SOURCES=[{id:'vnw',n:'VietnamWorks',g:'vn',pg:1},{id:'topcv',n:'TopCV',g:'vn',pg:1},{id:'careerviet',n:'CareerViet',g:'vn',pg:1},{id:'careerlink',n:'CareerLink',g:'vn',pg:1},{id:'jobsgo',n:'JobsGO',g:'vn',pg:1},{id:'vieclam24h',n:'Vieclam24h',g:'vn',na:1},{id:'topdev',n:'TopDev',g:'vn',pg:1},{id:'linkedin',n:'LinkedIn',g:'vn',na:1},{id:'remotive',n:'Remotive',g:'rm'}];
+const SOURCES=[{id:'vnw',n:'VietnamWorks',g:'vn',pg:1},{id:'topcv',n:'TopCV',g:'vn',pg:1},{id:'careerviet',n:'CareerViet',g:'vn',pg:1},{id:'careerlink',n:'CareerLink',g:'vn',pg:1},{id:'jobsgo',n:'JobsGO',g:'vn',pg:1},{id:'vieclam24h',n:'Vieclam24h',g:'vn',na:1},{id:'topdev',n:'TopDev',g:'vn',pg:1},{id:'linkedin',n:'LinkedIn',g:'vn',na:1}];
 const SRCN=Object.assign(Object.fromEntries(SOURCES.map(s=>[s.id,s.n])),{manual:'Dán tay',link:'Từ link'});
 const LINKS=[
  ['TopCV','topcv.vn',q=>`https://www.topcv.vn/tim-viec-lam-${slug(q)}`],
@@ -400,7 +400,7 @@ const profText=p=>[`Tên: ${p.name||''}`,`Vị trí mong muốn: ${p.role||''}`,
 const jobText=x=>[`Vị trí: ${x.title}`,`Công ty: ${x.company||''}`,`Nơi làm: ${x.location||''}`,`Lương: ${x.salary||'không ghi'}`,`Cấp bậc: ${x.level||''}`,`Hình thức: ${x.type||''}`,`Kỹ năng, thẻ: ${(x.tags||[]).join(', ')}`,`Hạn nộp: ${x.deadline?dmy(x.deadline):'không ghi'}`,`Nguồn: ${SRCN[x.src]||x.src} ${x.url||''}`,`Mô tả:\n${(x.desc||'(chưa có mô tả, chỉ có tiêu đề)').slice(0,7000)}`].join('\n');
 
 /* ---------- chế độ chạy ---------- */
-function modeUI(){const m=$('#mode');m.textContent=LIVE?'Đọc tin trực tiếp':DIRECT?'Bản một file':'Bản xem trước';m.className='mode'+(LIVE||DIRECT?' on':'');const n=$('#pnote');n.hidden=LIVE;if(DIRECT){n.innerHTML=`<b>Chưa kết nối được máy chủ tìm tin.</b> Lý do: ${esc(HEALTH_WHY)}. App đang chạy một mình file index.html nên chỉ đọc được Remotive (có API chính thức). Cách sửa trên Vercel:<ol><li>Trong repo GitHub phải có thư mục <b>api</b> chứa file <b>index.js</b>, nằm cùng cấp với <b>index.html</b>. Tạo bằng Add file, Create new file, gõ tên <b>api/index.js</b>, dán nội dung file, Commit.</li><li>Nếu các file nằm trong một thư mục con của repo: Vercel, Settings, Build and Deployment, Root Directory, chọn thư mục đó, Save.</li><li>Vercel, Deployments, Redeploy. Mở <a href="/api/health" target="_blank" rel="noopener">/api/health</a>, thấy "ok":true là xong, tải lại trang này.</li></ol>`;renderChips();return}n.textContent='Bạn đang mở bản xem trước trên Claude. Trang ở đây không được phép tải dữ liệu từ trang khác, nên chưa đọc tin trực tiếp được. Các nút “Mở kết quả thật” bên dưới vẫn mở danh sách tin đang đăng trên từng trang. Deploy lên Vercel hoặc Cloudflare (xem mục Bắt đầu) để tìm và đọc tin ngay trong app.';renderChips()}
+function modeUI(){const m=$('#mode');m.textContent=LIVE?'Đọc tin trực tiếp':DIRECT?'Bản một file':'Bản xem trước';m.className='mode'+(LIVE||DIRECT?' on':'');const n=$('#pnote');n.hidden=LIVE;if(DIRECT){n.innerHTML=`<b>Chưa kết nối được máy chủ tìm tin.</b> Lý do: ${esc(HEALTH_WHY)}. App đang chạy một mình file index.html nên chưa đọc tin trực tiếp được, các nút “Mở kết quả thật” vẫn dùng được. Cách sửa trên Vercel:<ol><li>Trong repo GitHub phải có thư mục <b>api</b> chứa file <b>index.js</b>, nằm cùng cấp với <b>index.html</b>. Tạo bằng Add file, Create new file, gõ tên <b>api/index.js</b>, dán nội dung file, Commit.</li><li>Nếu các file nằm trong một thư mục con của repo: Vercel, Settings, Build and Deployment, Root Directory, chọn thư mục đó, Save.</li><li>Vercel, Deployments, Redeploy. Mở <a href="/api/health" target="_blank" rel="noopener">/api/health</a>, thấy "ok":true là xong, tải lại trang này.</li></ol>`;renderChips();return}n.textContent='Bạn đang mở bản xem trước trên Claude. Trang ở đây không được phép tải dữ liệu từ trang khác, nên chưa đọc tin trực tiếp được. Các nút “Mở kết quả thật” bên dưới vẫn mở danh sách tin đang đăng trên từng trang. Deploy lên Vercel hoặc Cloudflare (xem mục Bắt đầu) để tìm và đọc tin ngay trong app.';renderChips()}
 const IN_CLAUDE=()=>!!window.claude||/claude|anthropic/i.test(location.hostname);
 const apiUrl=(op,q)=>API==='q'?'/api?'+new URLSearchParams(Object.assign({op},q||{})):'/api/'+op+(q?'?'+new URLSearchParams(q):'');
 async function probe(u){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)return{err:u+' trả về lỗi '+r.status};if(!/json/.test(r.headers.get('content-type')||''))return{err:u+' trả về trang thường thay vì dữ liệu'};const j=await r.json();return j&&j.ok?{j}:{err:u+' trả lời không đúng'}}catch(e){return{err:'không kết nối được '+u}}}
@@ -409,9 +409,7 @@ async function probe(u){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)r
 const stripH=h=>{try{return (new DOMParser().parseFromString(String(h||''),'text/html').body.textContent||'').replace(/\s+/g,' ').trim()}catch(e){return ''}};
 const getJ=async u=>{const r=await fetch(u,{headers:{accept:'application/json'}});if(!r.ok)throw new Error('Trang trả về lỗi '+r.status);return r.json()};
 const usd=(a,b,c,per)=>`${(+a).toLocaleString('en-US')}–${(+(b||a)).toLocaleString('en-US')} ${c||'USD'}/${per==='month'?'tháng':'năm'}`;
-const DIRECT_SRC={
- remotive:async p=>((await getJ('https://remotive.com/api/remote-jobs?'+new URLSearchParams({search:p.q,limit:'60'}))).jobs||[]).map(x=>({extId:String(x.id),title:x.title,company:x.company_name,location:x.candidate_required_location||'Remote',salary:x.salary||'',posted:x.publication_date,type:String(x.job_type||'').replace(/_/g,' '),tags:(x.tags||[]).slice(0,8),remote:true,desc:stripH(x.description).slice(0,900),url:x.url}))
-};
+const DIRECT_SRC={}; // không còn nguồn nào cho trình duyệt đọc thẳng; cần máy chủ /api
 /* Dữ liệu chuẩn hoá từ máy chủ (source_id + external_id) → dạng dùng trong giao diện */
 const fromApi=n=>({id:n.source_id+':'+n.external_id,src:n.source_id,extId:n.external_id,title:n.title,company:n.company,location:n.location,salary:n.salary_text,sal:(n.salary_min!=null||n.salary_max!=null)?{min:n.salary_min,max:n.salary_max,cur:n.salary_currency,per:n.salary_period}:null,posted:n.posted_at,deadline:n.deadline_at,url:n.url,tags:n.tags||[],level:n.level,type:n.employment_type,remote:!!n.remote,desc:n.description});
 const normDate=v=>{const d=toDate(v);return d?d.toISOString():''};
@@ -467,7 +465,7 @@ const naOf=s=>{const m=HEALTH&&HEALTH.sources&&HEALTH.sources.find(x=>x.id===s.i
 function renderChips(){
  $('#chips').innerHTML=SOURCES.map(s=>{const st=RST[s.id],n=R.filter(r=>r.src===s.id).length,na=naOf(s);
   const can=!na&&(LIVE||(DIRECT&&DIRECT_SRC[s.id]));const cls=na||!can?'off':st?(st.st==='na'?'off':st.st):'',lab=na?'không được phép, mở link':!can?(DIRECT?'cần file api':'cần bản deploy'):!st?'chờ tìm':st.st==='load'?'đang tìm…':st.st==='na'?'không được phép':st.st==='err'?(LAB[st.t]||'lỗi'):st.st==='skip'?'không tìm lần này':n+' tin';
-  return `<span class="chip ${cls}" title="${esc(na||st&&st.e||'')}"><b>${esc(s.n)}</b> · ${esc(lab)}</span>`}).join('');
+  return `<button type="button" class="chip ${cls}" data-s="${s.id}" title="${esc(na||st&&st.e||'')}"><b>${esc(s.n)}</b> · ${esc(lab)}</button>`}).join('');
 }
 function renderLinks(){
  const q=$('#s-q').value.trim()||(S.profile&&S.profile.role)||'việc làm',l=locOf($('#s-l').value);
@@ -479,11 +477,10 @@ function addResults(items,src){const seen=new Set(R.map(x=>x.id));let n=0;for(co
 async function runSearch(more){
  const q=$('#s-q').value.trim();if(!q){$('#s-q').focus();return}
  renderLinks();const l=locOf($('#s-l').value);
- if(!LIVE&&!DIRECT){$('#rcount').textContent='Bản xem trước chưa đọc tin trực tiếp';$('#results').innerHTML='<div class="empty">Bấm một trang trong mục “Mở kết quả thật trên từng trang” để xem tin đang đăng, hoặc đưa app lên Cloudflare để đọc tin ngay tại đây.</div>';$('#links').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(!LIVE){$('#rcount').textContent=DIRECT?'Chưa nối máy chủ /api nên chưa đọc tin trực tiếp':'Bản xem trước chưa đọc tin trực tiếp';$('#results').innerHTML='<div class="empty">Bấm một trang trong mục “Mở kết quả thật trên từng trang” để xem tin đang đăng, hoặc đưa app lên Cloudflare để đọc tin ngay tại đây.</div>';$('#links').scrollIntoView({behavior:'smooth',block:'start'});return}
  if(!more){R=[];PAGE=0;RST={}}else PAGE++;
  const p={q,loc:l.k,exp:$('#s-e').value,type:$('#s-t').value,days:$('#s-d').value,page:String(PAGE)};LASTQ=p;S.last={q,loc:l.k,exp:p.exp};persist();
- const useRm=l.k==='remote'||$('#s-rm').checked;
- const list=SOURCES.filter(s=>(s.g==='vn'||useRm||!LIVE)&&(!more||s.pg)&&(LIVE||DIRECT_SRC[s.id])&&!naOf(s));
+ const list=SOURCES.filter(s=>(!more||s.pg)&&(LIVE||DIRECT_SRC[s.id])&&!naOf(s));
  SOURCES.forEach(s=>{if(!list.includes(s)&&!more)RST[s.id]=naOf(s)?{st:'na',t:'not_allowed',e:naOf(s)}:{st:'skip'}});
  $('#rcount').textContent='Đang tìm trên '+list.length+' trang…';$('#more').hidden=true;
  list.forEach(s=>RST[s.id]={st:'load'});renderChips();if(!more)$('#results').innerHTML='<div class="empty">Đang tìm trên các trang, tin sẽ hiện dần…</div>';
@@ -605,7 +602,8 @@ defaults();
 $('#qform').addEventListener('submit',e=>{e.preventDefault();$('#s-q').value=$('#qq').value.trim();$('#s-l').value=$('#ql').value;location.hash='search';runSearch(false)});
 $('#sform').addEventListener('submit',e=>{e.preventDefault();runSearch(false)});
 $('#more').addEventListener('click',()=>runSearch(true));
-$('#mon-refresh').addEventListener('click',loadMon);$('#kho-btn').addEventListener('click',e=>searchKho(e.currentTarget));$('#mon').addEventListener('toggle',()=>{if($('#mon').open)loadMon()});
+$('#mon-refresh').addEventListener('click',loadMon);
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip[data-s]');if(!b)return;const s=SOURCES.find(x=>x.id===b.dataset.s),st=RST[s.id],na=naOf(s);const msg=na||(st&&st.e?`${LAB[st.t]||'Lỗi'}: ${st.e}`:st&&st.st==='ok'?`${R.filter(r=>r.src===s.id).length} tin`:st&&st.st==='load'?'Đang tìm…':'Chưa tìm lần nào');toast(s.n+': '+msg)});$('#kho-btn').addEventListener('click',e=>searchKho(e.currentTarget));$('#mon').addEventListener('toggle',()=>{if($('#mon').open)loadMon()});
 ['#s-e','#s-s','#s-t','#s-d','#s-dl','#s-ns','#rsort','#s-l'].forEach(s=>$(s).addEventListener('change',()=>{renderResults();renderLinks()}));
 $('#rfilter').addEventListener('input',renderResults);$('#s-q').addEventListener('change',renderLinks);
 $('#results').addEventListener('click',onJobClick);$('#saved').addEventListener('click',onJobClick);
